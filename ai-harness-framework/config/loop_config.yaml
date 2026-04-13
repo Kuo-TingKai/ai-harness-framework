@@ -1,0 +1,438 @@
+# Overnight 循环配置文件
+# 定义全自动 AI Agent 迭代循环的参数
+
+overnight_loop:
+  enabled: true
+  description: "无人值守自动化 E2E SDLC 循环"
+  
+  # 循环频率
+  schedule:
+    type: cron
+    expression: "0 */6 * * *"      # 每 6 小时运行一次
+    
+    # 或指定间隔
+    interval:
+      value: 6
+      unit: hours
+    
+    # 禁用循环的时间段
+    disabled_hours:
+      - 9         # 工作时间（9:00-18:00）禁用，避免影响人类工程师
+      - 10
+      - 11
+      - 12
+      - 13
+      - 14
+      - 15
+      - 16
+      - 17
+    
+    timezone: UTC
+
+# 每个循环周期的配置
+cycle:
+  
+  max_duration: 3600              # 单个循环最多运行 60 分钟
+  
+  stages:
+    - name: "收集"
+      description: "收集待处理的 issues 和 pull requests"
+      timeout: 300
+      tasks:
+        - fetch_open_issues
+        - fetch_open_prs
+        - prioritize_issues_by_label
+      
+    - name: "开发"
+      description: "Developer Agent 生成或修改代码"
+      timeout: 1200
+      tasks:
+        - assign_issues_to_developer_agent
+        - developer_implement
+        - create_pull_requests
+      
+      retry_policy:
+        max_retries: 2
+        backoff_factor: 1.5
+      
+    - name: "测试"
+      description: "Tester Agent 运行全面测试"
+      timeout: 1800
+      tasks:
+        - tester_run_unit_tests
+        - tester_run_integration_tests
+        - tester_generate_coverage_report
+      
+      success_criteria:
+        test_pass_rate: 95          # 测试通过率 >= 95%
+        coverage: 80                # 代码覆盖率 >= 80%
+      
+      on_failure:
+        action: notify_developer_and_retry
+        max_retries: 1
+      
+    - name: "审查"
+      description: "Architect Agent 进行代码审查"
+      timeout: 600
+      tasks:
+        - architect_review_code
+        - architect_check_performance
+        - architect_approve_or_request_changes
+      
+      auto_approve: false          # 关键决策不自动批准
+      
+    - name: "合并"
+      description: "合并通过审查的 PRs"
+      timeout: 300
+      tasks:
+        - squash_and_merge_prs
+        - delete_feature_branches
+      
+      require_conditions:
+        - tests_passed
+        - architect_approved
+        - no_breaking_changes
+      
+    - name: "部署"
+      description: "SRE Agent 部署到各环境"
+      timeout: 2400              # 部署可能需要较长时间
+      tasks:
+        - sre_deploy_to_staging
+        - sre_run_smoke_tests
+        - sre_deploy_to_production
+      
+      deployment_strategy: blue-green
+      require_conditions:
+        - previous_deployment_successful
+        - no_active_incidents
+      
+      auto_rollback:
+        enabled: true
+        conditions:
+          - error_rate > 1%
+          - response_time_p99 > 500ms
+          - more_than_1_pod_crash
+      
+    - name: "监控"
+      description: "监控部署后的系统健康"
+      timeout: 900
+      tasks:
+        - monitor_metrics
+        - monitor_error_rates
+        - monitor_performance
+      
+      observation_period: 1800     # 部署后监控 30 分钟
+      
+      on_failure:
+        action: trigger_rollback
+      
+    - name: "分析和报告"
+      description: "生成循环总结和指标"
+      timeout: 300
+      tasks:
+        - generate_cycle_report
+        - calculate_metrics
+        - create_summary_issue
+        - send_notifications
+
+# 迭代和反馈
+iterations:
+  
+  # 每个循环内的最大迭代次数
+  max_iterations_per_cycle: 3
+  
+  # 迭代之间的延迟
+  delay_between_iterations: 300   # 秒
+  
+  # 退出条件
+  exit_conditions:
+    - all_issues_resolved
+    - max_iterations_reached
+    - error_rate_too_high
+    - cycle_timeout_exceeded
+  
+  # 迭代中学到的内容应用到下一个迭代
+  learning_between_iterations:
+    enabled: true
+    apply_to:
+      - test_selection (运行最相关的测试)
+      - code_generation_strategy
+      - performance_optimization_hints
+
+# 质量门槛 - 不满足会阻止部署
+quality_gates:
+  
+  code_quality:
+    enabled: true
+    rules:
+      - name: "代码覆盖率"
+        threshold: 80
+        on_fail: block_deployment
+      
+      - name: "Linter 检查"
+        threshold: 0_errors
+        on_fail: block_deployment
+      
+      - name: "类型检查"
+        threshold: 0_major_errors
+        on_fail: block_deployment
+      
+      - name: "安全扫描"
+        threshold: 0_critical_vulnerabilities
+        on_fail: block_deployment
+  
+  test_quality:
+    enabled: true
+    rules:
+      - name: "单元测试通过率"
+        threshold: 100
+        on_fail: block_deployment
+      
+      - name: "集成测试通过率"
+        threshold: 95
+        on_fail: request_manual_review
+  
+  performance:
+    enabled: true
+    rules:
+      - name: "API 响应时间"
+        threshold: 200ms (p99)
+        on_fail: request_architect_review
+      
+      - name: "性能回归"
+        threshold: -5% (vs baseline)
+        on_fail: investigate_and_optimize
+
+# 失败处理
+failure_handling:
+  
+  # 单个任务失败
+  task_failure:
+    action: retry_or_skip
+    max_retries: 2
+    
+    skip_if:
+      - not_critical
+      - already_failed_in_previous_cycle
+  
+  # 整个阶段失败
+  stage_failure:
+    action: notify_and_skip_dependent_stages
+    
+    exception:
+      critical_stages:
+        - tests
+        - deployment
+      action: stop_cycle_and_notify
+  
+  # 循环失败
+  cycle_failure:
+    action: generate_failure_report
+    
+    reporting:
+      channels:
+        - slack
+        - email
+        - github_issue
+      
+      recipients:
+        - engineering_team
+        - devops_team
+      
+      include:
+        - failure_reason
+        - stage_where_failed
+        - suggestions_for_fix
+        - logs_and_diagnostics
+
+# 资源管理
+resources:
+  
+  # API 配额管理
+  api_quotas:
+    github_api_calls_per_cycle: 1000
+    llm_api_calls_per_cycle: 500
+    container_registry_pulls_per_cycle: 100
+  
+  # 成本限制
+  cost_limits:
+    max_cost_per_cycle: 100         # USD
+    max_compute_minutes: 300
+    alert_threshold: 80             # 成本达到 80% 时告警
+  
+  # 并发限制
+  concurrency:
+    max_parallel_tasks: 5
+    max_concurrent_deployments: 1
+    max_concurrent_tests: 3
+
+# 状态和恢复
+state_management:
+  
+  persist_state: true
+  state_backend: redis
+  
+  recovery_on_crash:
+    enabled: true
+    strategy: resume_from_last_checkpoint
+    checkpoint_interval: 300        # 每 5 分钟保存一个检查点
+  
+  idempotency:
+    enabled: true
+    deduplicate_operations: true
+
+# 安全性和审计
+security:
+  
+  audit_logging:
+    enabled: true
+    log_all_actions: true
+    log_to: elasticsearch
+  
+  approval_gates:
+    production_deployment: required
+    breaking_changes: required
+    database_migrations: required
+    infrastructure_changes: required
+  
+  secret_management:
+    use_environment_variables: true
+    rotate_secrets: monthly
+    audit_secret_access: true
+  
+  access_control:
+    require_authentication: true
+    log_all_access: true
+
+# 通知和告警
+notifications:
+  
+  cycle_start:
+    enabled: true
+    channels:
+      - slack
+      - email
+    
+    message: |
+      🤖 Overnight AI Agent Cycle Started
+      Scheduled for: {{ cycle_start_time }}
+      Expected duration: {{ cycle_duration }}
+  
+  cycle_completion:
+    enabled: true
+    channels:
+      - slack
+    
+    message_on_success: "✅ Cycle completed successfully. {{ metric_summary }}"
+    message_on_failure: "❌ Cycle failed at {{ failure_stage }}. {{ failure_reason }}"
+  
+  alerts:
+    enabled: true
+    
+    alert_rules:
+      - name: "High Error Rate"
+        condition: "error_rate > 1%"
+        severity: critical
+        action: [notify, create_incident, stop_deployment]
+      
+      - name: "Performance Degradation"
+        condition: "response_time_p99 > 500ms"
+        severity: high
+        action: [notify, investigate]
+      
+      - name: "Test Coverage Drop"
+        condition: "coverage < 80%"
+        severity: medium
+        action: [notify, request_review]
+      
+      - name: "API Quota Exhausted"
+        condition: "api_calls > quota * 90%"
+        severity: high
+        action: [notify, page_oncall]
+  
+  channels:
+    slack:
+      webhook_url: ${SLACK_WEBHOOK_URL}
+      channel: "#overnight-loop"
+    
+    email:
+      recipients: devops-team@company.com
+      smtp_server: ${SMTP_SERVER}
+    
+    pagerduty:
+      integration_key: ${PAGERDUTY_KEY}
+
+# 日志和可观测性
+observability:
+  
+  logging:
+    level: INFO
+    format: json
+    output:
+      - stdout
+      - elasticsearch
+  
+  metrics:
+    enabled: true
+    backend: prometheus
+    collect_metrics:
+      - cycle_duration
+      - stage_duration
+      - success_rate
+      - quality_gate_pass_rate
+      - deployment_frequency
+      - lead_time_for_changes
+      - mean_time_to_recovery
+      - change_failure_rate
+  
+  tracing:
+    enabled: true
+    backend: jaeger
+    sample_rate: 0.1
+  
+  dashboards:
+    enabled: true
+    grafana_url: https://grafana.company.com
+    
+    dashboard_tiles:
+      - cycle_success_rate
+      - cycle_stage_breakdown
+      - quality_metrics
+      - performance_trends
+      - deployment_frequency
+
+# 定位参数调试
+tuning:
+  
+  # 自动调整这些参数以优化循环
+  auto_tuning:
+    enabled: false                  # 默认禁用，避免意外行为变化
+    
+    tune_parameters:
+      - max_iterations_per_cycle
+      - test_patterns            # 运行哪些测试
+      - deployment_strategy
+      - monitoring_duration
+  
+  # 实验性功能
+  experimental_features:
+    use_advanced_llms: false       # 使用更高级的 LLM 模型
+    enable_multi_agent_debates: false  # 在决策前让多个 agents 辩论
+    enable_self_healing: false     # 允许 agents 自动修复问题
+
+# 管理台选项
+admin:
+  
+  manual_triggers:
+    skip_to_stage: false           # 允许跳过到特定阶段
+    force_deployment: false        # 绕过质量门槛强制部署
+    disable_rollback: false        # 禁用自动回滚
+  
+  debug_mode:
+    enabled: false
+    verbose_logging: false
+    save_all_artifacts: false
+  
+  dry_run:
+    enabled: false
+    description: "模拟运行而不进行实际部署"

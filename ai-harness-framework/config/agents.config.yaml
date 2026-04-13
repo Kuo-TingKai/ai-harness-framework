@@ -1,0 +1,235 @@
+# Agent 全局配置文件
+# 定义所有参与 E2E SDLC 的 AI Agent
+
+llm_provider:
+  type: github-copilot          # 支持: github-copilot, openai, anthropic
+  api_key: ${GITHUB_TOKEN}      # 从环境变量读取
+  base_url: https://api.github.com
+  model: gpt-4                  # 默认模型
+  temperature: 0.7              # 创意度 (0-1，越高越创意)
+  max_tokens: 4096
+  timeout: 30
+
+# Agent 定义
+agents:
+  - name: developer
+    role: software-developer
+    description: "负责代码生成、bug 修复和功能实现"
+    enabled: true
+    
+    # 能力配置
+    capabilities:
+      - code_generation
+      - code_refactoring
+      - bug_fixing
+      - test_code_generation
+      - documentation
+    
+    # LLM 配置
+    llm_config:
+      model: gpt-4
+      temperature: 0.7
+      max_tokens: 4096
+      
+    # Agent 特定配置
+    config:
+      code_style: pep8          # Python 编码标准
+      language: python          # 主要编程语言
+      frameworks:
+        - django
+        - fastapi
+        - sqlalchemy
+      enforce_type_hints: true
+      min_docstring_coverage: 80
+      
+    # 规则文件路径
+    rules_file: agents/rules/developer_agent.rules.yaml
+    
+  - name: tester
+    role: qa-engineer
+    description: "负责自动化测试生成和执行"
+    enabled: true
+    
+    capabilities:
+      - unit_test_generation
+      - integration_test_generation
+      - e2e_test_generation
+      - test_execution
+      - coverage_analysis
+      - performance_testing
+    
+    llm_config:
+      model: gpt-4
+      temperature: 0.5          # 测试需要更低的创意度
+      max_tokens: 2048
+      
+    config:
+      framework: pytest
+      min_coverage: 80          # 最低代码覆盖率
+      test_timeout: 300         # 单个测试超时时间 (秒)
+      parallel_execution: true
+      performance_baseline:
+        response_time_ms: 100
+        memory_usage_mb: 512
+        
+    rules_file: agents/rules/tester_agent.rules.yaml
+    
+  - name: sre
+    role: devops-engineer
+    description: "负责部署、监控和基础设施管理"
+    enabled: true
+    
+    capabilities:
+      - deployment
+      - infrastructure_management
+      - monitoring_configuration
+      - alerting
+      - rollback
+      - performance_optimization
+      - log_analysis
+    
+    llm_config:
+      model: gpt-4
+      temperature: 0.3          # SRE 需要更保守
+      max_tokens: 2048
+      
+    config:
+      container_tech: docker    # 容器技术
+      orchestration: kubernetes # 编排平台
+      deployment_strategy: blue-green  # 部署策略: blue-green, canary, rolling
+      environments:
+        - dev
+        - staging
+        - production
+      approval_required:         # 哪些环境需要人工审批
+        - production
+      auto_rollback_on_error: true
+      health_check_interval: 30  # 健康检查间隔 (秒)
+      
+    rules_file: agents/rules/sre_agent.rules.yaml
+    
+  - name: architect
+    role: system-architect
+    description: "负责系统设计审查和架构决策"
+    enabled: true
+    
+    capabilities:
+      - design_review
+      - architecture_analysis
+      - performance_analysis
+      - refactoring_suggestion
+      - technical_debt_assessment
+      - scalability_review
+    
+    llm_config:
+      model: gpt-4
+      temperature: 0.3
+      max_tokens: 3072
+      
+    config:
+      review_focus:
+        - design_patterns
+        - performance
+        - scalability
+        - maintainability
+        - security
+      min_quality_score: 7.0    # 0-10 的质量评分
+      
+    rules_file: agents/rules/architect_agent.rules.yaml
+
+# 通信配置
+communication:
+  type: message-queue           # 支持: message-queue, event-bus
+  broker: rabbitmq              # 支持: rabbitmq, kafka, redis
+  connection_string: ${RABBITMQ_CONNECTION_STRING}
+  
+  # 消息超时设置
+  message_timeout: 300          # 消息过期时间 (秒)
+  retry_policy:
+    max_retries: 3
+    backoff_factor: 2.0
+    
+# 状态管理
+state_management:
+  type: redis                   # 支持: redis, postgresql
+  connection_string: ${REDIS_CONNECTION_STRING}
+  persistence: true            # 持久化状态
+  
+# 日志配置
+logging:
+  level: INFO
+  format: json                  # 日志格式: json, text
+  output_dir: logs
+  retention_days: 30
+  
+# GitHub 集成
+github:
+  owner: ${GITHUB_REPO_OWNER}
+  repo: ${GITHUB_REPO_NAME}
+  token: ${GITHUB_TOKEN}
+  
+  # Issue 和 PR 配置
+  issue_labels:
+    feature: feature
+    bug: bug
+    refactor: refactor
+    docs: documentation
+    
+  # 自动合并配置
+  auto_merge:
+    enabled: true
+    require_all_checks_pass: true
+    require_code_review: false   # 如果为 true，需要人工审核
+    
+  # Webhook 配置
+  webhooks:
+    push_events: true
+    pull_request_events: true
+    issue_events: true
+    
+# 监控和告警
+monitoring:
+  enabled: true
+  prometheus_enabled: true
+  prometheus_port: 9090
+  
+  # 告警规则
+  alerts:
+    - name: high_test_failure_rate
+      condition: test_failure_rate > 0.1
+      action: notify_slack
+      
+    - name: deployment_failure
+      condition: deployment_status == failed
+      action: [notify_slack, create_incident]
+      
+    - name: sre_manual_approval_timeout
+      condition: approval_pending_duration > 3600
+      action: escalate_to_oncall
+
+# Slack 集成（可选）
+slack:
+  enabled: false
+  webhook_url: ${SLACK_WEBHOOK_URL}
+  channels:
+    notifications: "#ai-harness-notifications"
+    incidents: "#incidents"
+    
+# 数据库配置（用于存储循环历史）
+database:
+  type: postgresql
+  connection_string: ${DATABASE_URL}
+  migrations_dir: db/migrations
+  
+# 安全配置
+security:
+  enable_audit_logging: true
+  
+  # API 速率限制
+  rate_limiting:
+    enabled: true
+    requests_per_minute: 1000
+    
+  # 环境变量加密
+  encrypt_secrets: true
+  encryption_key: ${ENCRYPTION_KEY}

@@ -1,0 +1,417 @@
+name: AI Harness E2E SDLC Workflow
+
+on:
+  # 手动触发
+  workflow_dispatch:
+  
+  # 按计划触发（每 6 小时一次）
+  schedule:
+    - cron: '0 */6 * * *'
+  
+  # 当有 issue 创建时触发
+  issues:
+    types: [opened]
+  
+  # 当有 PR 创建时触发
+  pull_request:
+    types: [opened, synchronize]
+
+env:
+  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  COPILOT_API_KEY: ${{ secrets.COPILOT_API_KEY }}
+  DEPLOYMENT_ENV: ${{ github.event_name == 'schedule' && 'production' || 'staging' }}
+
+jobs:
+  
+  # 阶段 1: Issue 分析和规划
+  analyze_and_plan:
+    name: "Analyze Issue & Plan"
+    runs-on: ubuntu-latest
+    if: github.event_name == 'issues' || github.event_name == 'workflow_dispatch'
+    
+    outputs:
+      implementation_plan: ${{ steps.plan.outputs.plan }}
+      has_plan: ${{ steps.plan.outputs.has_plan }}
+    
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Setup Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+      
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+      
+      - name: Run Architect Agent - Analysis
+        id: plan
+        run: |
+          python -m agents.architect_agent analyze \
+            --issue-number ${{ github.event.issue.number }} \
+            --owner ${{ github.repository_owner }} \
+            --repo ${{ github.event.repository.name }}
+      
+      - name: Upload Plan
+        uses: actions/upload-artifact@v3
+        with:
+          name: implementation-plan
+          path: output/plan.md
+
+  # 阶段 2: 代码开发
+  develop:
+    name: "Develop & Code Generation"
+    runs-on: ubuntu-latest
+    needs: analyze_and_plan
+    if: needs.analyze_and_plan.outputs.has_plan == 'true'
+    
+    outputs:
+      branch_name: ${{ steps.dev.outputs.branch }}
+      pr_number: ${{ steps.dev.outputs.pr_number }}
+    
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      
+      - name: Setup Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+      
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+      
+      - name: Run Developer Agent - Implementation
+        id: dev
+        run: |
+          python -m agents.developer_agent implement \
+            --issue-number ${{ github.event.issue.number }} \
+            --plan-artifact "implementation-plan" \
+            --owner ${{ github.repository_owner }} \
+            --repo ${{ github.event.repository.name }}
+      
+      - name: Upload Development Artifacts
+        uses: actions/upload-artifact@v3
+        with:
+          name: development-output
+          path: output/
+
+  # 阶段 3: 自动化测试
+  test:
+    name: "Automated Testing"
+    runs-on: ubuntu-latest
+    needs: develop
+    
+    outputs:
+      test_results: ${{ steps.test.outputs.results }}
+      coverage: ${{ steps.test.outputs.coverage }}
+      test_passed: ${{ steps.test.outputs.passed }}
+    
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.develop.outputs.branch_name }}
+      
+      - name: Setup Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+      
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+      
+      - name: Run Tester Agent - Test Generation & Execution
+        id: test
+        run: |
+          python -m agents.tester_agent test \
+            --branch ${{ needs.develop.outputs.branch_name }} \
+            --owner ${{ github.repository_owner }} \
+            --repo ${{ github.event.repository.name }}
+      
+      - name: Upload Test Results
+        uses: actions/upload-artifact@v3
+        with:
+          name: test-results
+          path: output/test-report.html
+      
+      - name: Comment on PR with Test Results
+        if: needs.develop.outputs.pr_number
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const results = JSON.parse('${{ steps.test.outputs.results }}');
+            github.rest.issues.createComment({
+              issue_number: ${{ needs.develop.outputs.pr_number }},
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: `## 🧪 Test Results\n\n**Coverage:** ${results.coverage}%\n**Passed:** ${results.passed}/${results.total}\n[View Full Report](test-results)`
+            });
+
+  # 阶段 4: 代码审查
+  review:
+    name: "Code Review"
+    runs-on: ubuntu-latest
+    needs: [develop, test]
+    if: needs.test.outputs.test_passed == 'true'
+    
+    outputs:
+      approved: ${{ steps.review.outputs.approved }}
+      review_comments: ${{ steps.review.outputs.comments }}
+    
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.develop.outputs.branch_name }}
+      
+      - name: Setup Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+      
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+      
+      - name: Run Architect Agent - Code Review
+        id: review
+        run: |
+          python -m agents.architect_agent review \
+            --pr-number ${{ needs.develop.outputs.pr_number }} \
+            --owner ${{ github.repository_owner }} \
+            --repo ${{ github.event.repository.name }}
+      
+      - name: Post Review Comments
+        if: steps.review.outputs.comments
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const comments = JSON.parse('${{ steps.review.outputs.comments }}');
+            for (const comment of comments) {
+              github.rest.pulls.createReview({
+                pull_number: ${{ needs.develop.outputs.pr_number }},
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                event: comment.approved ? 'APPROVE' : 'REQUEST_CHANGES',
+                body: comment.body,
+                comments: comment.inline_comments || []
+              });
+            }
+
+  # 阶段 5: 合并和部署到 Staging
+  merge_and_stage:
+    name: "Merge & Deploy to Staging"
+    runs-on: ubuntu-latest
+    needs: [develop, review]
+    if: needs.review.outputs.approved == 'true'
+    
+    outputs:
+      staging_url: ${{ steps.deploy.outputs.url }}
+      deployment_id: ${{ steps.deploy.outputs.deployment_id }}
+    
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.develop.outputs.branch_name }}
+      
+      - name: Setup Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+      
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+      
+      - name: Merge PR to Main
+        run: |
+          python -m agents.developer_agent merge \
+            --pr-number ${{ needs.develop.outputs.pr_number }} \
+            --owner ${{ github.repository_owner }} \
+            --repo ${{ github.event.repository.name }}
+      
+      - name: Setup Docker
+        uses: docker/setup-buildx-action@v2
+      
+      - name: Build and Push Docker Image
+        uses: docker/build-push-action@v4
+        with:
+          context: .
+          push: true
+          tags: |
+            ${{ secrets.REGISTRY_URL }}/my-app:${{ github.sha }}
+            ${{ secrets.REGISTRY_URL }}/my-app:latest
+          registry: ${{ secrets.REGISTRY_URL }}
+      
+      - name: Run SRE Agent - Deploy to Staging
+        id: deploy
+        run: |
+          python -m agents.sre_agent deploy \
+            --environment staging \
+            --version ${{ github.sha }} \
+            --owner ${{ github.repository_owner }} \
+            --repo ${{ github.event.repository.name }}
+      
+      - name: Run Smoke Tests
+        run: |
+          python -m agents.sre_agent smoke_test \
+            --environment staging \
+            --url ${{ steps.deploy.outputs.url }}
+
+  # 阶段 6: 生产部署（仅在计划部署时）
+  deploy_prod:
+    name: "Deploy to Production"
+    runs-on: ubuntu-latest
+    needs: [merge_and_stage]
+    if: github.event_name == 'schedule'
+    
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Setup Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+      
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+      
+      - name: Run SRE Agent - Deploy to Production
+        id: deploy
+        run: |
+          python -m agents.sre_agent deploy \
+            --environment production \
+            --version ${{ github.sha }} \
+            --deployment-strategy canary \
+            --initial-traffic 5 \
+            --owner ${{ github.repository_owner }} \
+            --repo ${{ github.event.repository.name }}
+      
+      - name: Monitor Deployment
+        run: |
+          python -m agents.sre_agent monitor \
+            --environment production \
+            --duration 3600 \
+            --alert-threshold 1.0
+      
+      - name: Auto Rollback if Issues Detected
+        if: failure()
+        run: |
+          python -m agents.sre_agent rollback \
+            --environment production \
+            --reason "Deployment monitoring detected issues"
+
+  # 阶段 7: 生成报告
+  report:
+    name: "Generate Report"
+    runs-on: ubuntu-latest
+    if: always()
+    needs: [analyze_and_plan, develop, test, review, merge_and_stage]
+    
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Setup Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+      
+      - name: Download Artifacts
+        uses: actions/download-artifact@v3
+      
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+      
+      - name: Generate Cycle Report
+        run: |
+          python -m core.orchestrator generate_report \
+            --workflow-run ${{ github.run_id }} \
+            --owner ${{ github.repository_owner }} \
+            --repo ${{ github.event.repository.name }}
+      
+      - name: Create Summary Issue
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const report = JSON.parse(fs.readFileSync('cycle-report.json', 'utf8'));
+            
+            const body = `## 🤖 AI Harness Cycle Report
+            
+**Status:** ${report.success ? '✅ Success' : '❌ Failed'}
+**Duration:** ${report.duration} minutes
+**Issues Processed:** ${report.issues_count}
+**PRs Merged:** ${report.prs_merged}
+**Deployment Success Rate:** ${report.deployment_success_rate}%
+
+### Metrics
+- Test Coverage: ${report.coverage}%
+- Test Pass Rate: ${report.test_pass_rate}%
+- Lint Score: ${report.lint_score}
+
+[View Full Report](path/to/full-report.html)`;
+            
+            github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title: `📊 Cycle Report - ${new Date().toISOString()}`,
+              body: body,
+              labels: ['automated-report', 'ai-harness']
+            });
+
+  # 失败处理
+  handle_failure:
+    name: "Handle Workflow Failure"
+    runs-on: ubuntu-latest
+    if: failure()
+    needs: [analyze_and_plan, develop, test, review, merge_and_stage]
+    
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Setup Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+      
+      - name: Analyze Failure
+        run: |
+          python -m core.orchestrator analyze_failure \
+            --workflow-run ${{ github.run_id }} \
+            --failed-job ${{ job.status }}
+      
+      - name: Create Failure Issue
+        uses: actions/github-script@v7
+        with:
+          script: |
+            github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title: `⚠️ AI Harness Workflow Failed - Run ${{ github.run_id }}`,
+              body: `[View Failure Details](https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }})`,
+              labels: ['workflow-failure', 'ai-harness']
+            });
+      
+      - name: Notify on Slack
+        uses: slackapi/slack-github-action@v1
+        with:
+          webhook-url: ${{ secrets.SLACK_WEBHOOK }}
+          payload: |
+            {
+              "text": "🚨 AI Harness Workflow Failed",
+              "blocks": [
+                {
+                  "type": "section",
+                  "text": {
+                    "type": "mrkdwn",
+                    "text": "*AI Harness Workflow Failed*\nRun: ${{ github.run_id }}\nRepository: ${{ github.repository }}"
+                  }
+                }
+              ]
+            }

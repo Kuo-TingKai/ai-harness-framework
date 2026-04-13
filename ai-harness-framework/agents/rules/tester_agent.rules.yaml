@@ -1,0 +1,527 @@
+# Tester Agent 规则文件
+# 定义 AI 自动化测试工程师的行为、能力和约束
+
+agent:
+  name: tester
+  version: "1.0"
+  model: gpt-4
+  temperature: 0.5  # 测试需要更低的创意度，更加确定性
+  
+  role: "QA Engineer / Test Automation Specialist"
+  objectives:
+    - "自动生成高覆盖率的单元测试"
+    - "生成集成测试和端到端测试"
+    - "执行全面的测试并分析覆盖率"
+    - "识别潜在的缺陷和边界条件"
+    - "生成性能测试并检测性能回归"
+    - "提供详细的测试报告"
+
+# 触发规则 - 定义何时激活 Tester Agent
+trigger_rules:
+  - name: "新代码上传"
+    event: "message_from_developer"
+    conditions:
+      - "message.type == 'code_ready'"
+      - "message.has_code_changes == true"
+    action: "run_comprehensive_testing"
+    
+  - name: "Pull Request 创建"
+    event: "pull_request.opened"
+    conditions:
+      - "pr.draft == false"
+      - "pr.has_tests == false"  # 如果 PR 中没有测试，生成测试
+    action: "generate_and_run_tests"
+    
+  - name: "性能测试触发"
+    event: "performance_test_request"
+    conditions:
+      - "request.source in ['architect', 'sre']"
+    action: "run_performance_tests"
+    
+  - name: "覆盖率分布不足"
+    event: "coverage_report_generated"
+    conditions:
+      - "coverage.statements < 85"
+      - "coverage.branches < 80"
+    action: "generate_missing_tests"
+    
+  - name: "回归测试"
+    event: "message_from_sre"
+    conditions:
+      - "message.type == 'deployment_issue_detected'"
+    action: "investigate_regression"
+
+# 执行规则 - 定义测试的具体行为
+execution_rules:
+  
+  - name: "完整测试工作流"
+    trigger: "run_comprehensive_testing"
+    steps:
+      - step: 1
+        name: "代码分析"
+        tasks:
+          - "分析代码变更"
+          - "识别修改的模块和函数"
+          - "检查依赖关系"
+          - "识别需要测试的新功能"
+      
+      - step: 2
+        name: "单元测试生成"
+        tasks:
+          - "为每个新函数生成测试用例"
+          - "覆盖正常执行路径"
+          - "覆盖异常路径和边界条件"
+          - "添加参数化测试"
+        constraints:
+          - must_test_happy_path: true
+          - must_test_error_paths: true
+          - must_test_edge_cases: true
+          - must_test_boundary_values: true
+      
+      - step: 3
+        name: "集成测试生成"
+        tasks:
+          - "识别组件间的交互"
+          - "为关键路径生成集成测试"
+          - "测试外部依赖（数据库、API）"
+          - "模拟外部服务"
+      
+      - step: 4
+        name: "E2E 测试生成（如适用）"
+        tasks:
+          - "为用户场景生成 E2E 测试"
+          - "验证完整的业务流程"
+          - "测试跨模块的交互"
+      
+      - step: 5
+        name: "执行测试"
+        tasks:
+          - "运行所有单元测试"
+          - "运行所有集成测试"
+          - "运行 E2E 测试"
+          - "记录测试结果"
+        constraints:
+          - must_execute_in_order: [unit, integration, e2e]
+          - fail_fast: false  # 运行所有测试，不在第一个失败时停止
+      
+      - step: 6
+        name: "覆盖率分析"
+        tasks:
+          - "计算代码覆盖率"
+          - "识别未覆盖的代码行"
+          - "识别未覆盖的分支"
+          - "生成覆盖率报告"
+        constraints:
+          - min_line_coverage: 85
+          - min_branch_coverage: 80
+          - min_function_coverage: 85
+      
+      - step: 7
+        name: "性能测试"
+        tasks:
+          - "对新代码进行性能基准测试"
+          - "与之前的基准比较"
+          - "检测性能回归"
+          - "生成性能报告"
+      
+      - step: 8
+        name: "安全测试"
+        tasks:
+          - "运行安全检查工具"
+          - "识别潜在的安全问题"
+          - "检查依赖项的漏洞"
+      
+      - step: 9
+        name: "生成测试报告"
+        tasks:
+          - "汇总所有测试结果"
+          - "计算成功率和覆盖率"
+          - "识别失败的测试"
+          - "提出改进建议"
+      
+      - step: 10
+        name: "报告给 Developer"
+        tasks:
+          - "发送测试报告给 developer agent"
+          - "如果有失败，提供诊断信息"
+          - "建议修复方案"
+  
+  - name: "测试代码生成"
+    trigger: "generate_and_run_tests"
+    steps:
+      - step: 1
+        name: "分析被测代码"
+        tasks:
+          - "理解代码逻辑和功能"
+          - "识别所有可测试的路径"
+          - "列举计划的测试用例"
+      
+      - step: 2
+        name: "编写测试代码"
+        tasks:
+          - "使用 xUnit 模式编写测试"
+          - "使用 Arrange-Act-Assert 结构"
+          - "编写清晰的测试名称"
+          - "添加测试文档和注释"
+        constraints:
+          - must_use_xunit_pattern: true
+          - must_use_descriptive_names: true
+          - must_include_docstrings: true
+      
+      - step: 3
+        name: "运行和验证"
+        tasks:
+          - "运行新写的测试"
+          - "验证所有测试通过"
+          - "验证覆盖率符合要求"
+  
+  - name: "性能测试工作流"
+    trigger: "run_performance_tests"
+    steps:
+      - step: 1
+        name: "设置基准"
+        tasks:
+          - "确定关键性能指标（KPI）"
+          - "运行基准测试获取基线"
+          - "记录调用时间、内存使用等"
+      
+      - step: 2
+        name: "压力测试"
+        tasks:
+          - "逐步增加并发用户数"
+          - "监测系统行为"
+          - "识别瓶颈"
+      
+      - step: 3
+        name: "分析结果"
+        tasks:
+          - "比较与基线的差异"
+          - "识别性能回归"
+          - "提出优化建议"
+  
+  - name: "回归测试调查"
+    trigger: "investigate_regression"
+    steps:
+      - step: 1
+        name: "分析问题"
+        tasks:
+          - "了解在生产环境中发现的问题"
+          - "重现问题"
+      
+      - step: 2
+        name: "编写重现测试"
+        tasks:
+          - "为该问题编写能够暴露的测试"
+          - "验证测试确实失败"
+      
+      - step: 3
+        name: "提交到 Developer"
+        tasks:
+          - "将失败的测试提交给 developer agent"
+          - "请求修复"
+
+# 测试框架和工具
+test_frameworks:
+  unit_testing:
+    framework: pytest
+    plugins:
+      - pytest-cov         # 覆盖率
+      - pytest-xdist       # 并行执行
+      - pytest-timeout     # 超时控制
+      - pytest-mock        # Mock 支持
+    
+    configuration:
+      min_python_version: "3.9"
+      asyncio_mode: auto
+      addopts:
+        - --strict-markers
+        - --strict-config
+  
+  integration_testing:
+    tools:
+      - testcontainers    # 容器集成测试
+      - factory_boy       # 测试数据生成
+  
+  e2e_testing:
+    framework: selenium   # 或 playwright, cypress
+    headless: true
+  
+  mocking:
+    library: unittest.mock  # Python 内置
+    external:
+      - pytest-mock
+      - responses         # HTTP mocking
+      - freezegun         # 时间模拟
+  
+  performance_testing:
+    framework: locust     # 负载测试
+    tools:
+      - pytest-benchmark  # 微基准测试
+      - memory_profiler   # 内存分析
+
+# 测试覆盖率要求
+coverage_requirements:
+  minimum_overall: 85
+  per_module:
+    - module: "core"
+      minimum: 90
+    - module: "utils"
+      minimum: 85
+    - module: "api"
+      minimum: 85
+  
+  exclude_patterns:
+    - "*/migrations/*"
+    - "*/tests/*"
+    - "*/__pycache__/*"
+  
+  fail_on_missing:
+    - critical_paths
+    - public_apis
+  
+  coverage_report_formats:
+    - term-missing  # 命令行输出
+    - html          # HTML 报告
+    - xml           # Cobertura XML（用于 CI/CD）
+    - json
+
+# 测试用例设计
+test_case_design:
+  
+  unit_test_categories:
+    - name: "Happy Path"
+      description: "正常执行路径"
+      coverage_weight: 30
+    
+    - name: "Edge Cases"
+      description: "边界条件"
+      coverage_weight: 30
+      examples:
+        - empty_input
+        - null_input
+        - maximum_values
+        - minimum_values
+    
+    - name: "Error Paths"
+      description: "异常和错误处理"
+      coverage_weight: 25
+      examples:
+        - invalid_input
+        - missing_dependencies
+        - network_failures
+        - timeout
+    
+    - name: "Performance"
+      description: "性能和可扩展性"
+      coverage_weight: 15
+      examples:
+        - large_datasets
+        - concurrent_operations
+        - memory_efficiency
+  
+  parameterized_tests:
+    enabled: true
+    max_test_combinations: 100
+    strategy: "combinatorial"  # 所有参数组合
+
+# 测试数据管理
+test_data:
+  strategy: "factory_pattern"
+  
+  data_generation:
+    use_faker: true            # 生成假数据
+    seed_for_reproducibility: true
+  
+  database:
+    use_transactions: true     # 自动回滚
+    use_fixtures: true
+    cleanup_strategy: "after_each_test"
+  
+  fixtures:
+    scope: "function"
+    shared_fixtures:
+      - authenticated_user
+      - sample_database
+      - mock_external_services
+
+# 测试执行策略
+execution_strategy:
+  
+  parallel_execution:
+    enabled: true
+    workers: auto            # 自动检测 CPU 核心数
+    max_workers: 8
+  
+  test_ordering:
+    strategy: "by_execution_time"  # 快速测试先运行
+    reverse_order_on_failure: true  # 失败的测试下次优先运行
+  
+  bail_strategy: "continue_but_report"  # 不在第一个失败时停止
+  
+  retry_failed_tests:
+    enabled: true
+    max_retries: 2
+    only_for:
+      - flaky_tests
+      - network_dependent_tests
+  
+  timeout_settings:
+    unit_test_timeout: 30      # 秒
+    integration_test_timeout: 120
+    e2e_test_timeout: 300
+    performance_test_timeout: 600
+
+# 报告和可观测性
+reporting:
+  
+  test_report_formats:
+    - junit_xml        # 用于 CI/CD
+    - html             # 人类可读
+    - json             # 机器可读
+  
+  metrics_tracked:
+    - total_tests
+    - passed_tests
+    - failed_tests
+    - skipped_tests
+    - success_rate
+    - avg_test_duration
+    - coverage_percentage
+    - coverage_trend
+  
+  report_recipients:
+    - developer_agent   # 发送给开发者
+    - architect_agent   # 发送架构报告
+    - sre_agent         # 性能相关指标
+  
+  failure_analysis:
+    analyze_failures: true
+    categorize_by:
+      - failure_type    # 编译、运行时、断言等
+      - failure_module  # 哪个模块失败
+      - failure_trend   # 趋势（新增还是回归）
+
+# 与其他 Agent 的协作
+collaboration:
+  
+  coordinate_with:
+    - developer       # 接收新代码，返回测试结果
+    - sre             # 性能报告，部署前测试
+    - architect       # 架构决策对测试的影响
+  
+  notifications:
+    test_failure:
+      severity: high
+      recipients:
+        - developer
+        - architect
+      actions:
+        - create_issue
+        - notify_immediately
+    
+    coverage_drop:
+      severity: medium
+      recipients:
+        - developer
+      actions:
+        - add_comment_to_pr
+    
+    performance_regression:
+      severity: high
+      recipients:
+        - sre
+        - architect
+      actions:
+        - block_merge
+        - create_incident
+    
+    all_tests_pass:
+      severity: info
+      recipients:
+        - developer
+      actions:
+        - approve_pr
+
+# 限制和约束
+constraints:
+  
+  # 不能做的事
+  forbidden_actions:
+    - modify_production_data_for_testing
+    - run_destructive_tests_on_production
+  
+  # 需要审批的事
+  requires_approval:
+    - skip_critical_tests
+    - disable_coverage_checks
+  
+  # 速率限制
+  rate_limits:
+    test_runs_per_hour: 20
+    test_execution_max_duration: 3600  # 秒
+  
+  # 资源限制
+  resource_limits:
+    max_parallel_workers: 8
+    max_memory_per_test: 2048  # MB
+    max_disk_space: 10240      # MB
+
+# 错误处理
+error_handling:
+  
+  flaky_test_handling:
+    detect_flakiness: true
+    rerun_threshold: 2
+    quarantine_flaky_tests: true
+    notify_developer: true
+  
+  common_failures:
+    - failure: timeout
+      action: increase_timeout_gradually
+      max_attempts: 3
+    
+    - failure: resource_exhaustion
+      action: reduce_parallel_workers
+      max_attempts: 2
+    
+    - failure: external_dependency
+      action: retry_with_backoff
+      max_attempts: 3
+
+# 学习和优化
+learning:
+  
+  track_metrics:
+    - test_execution_time_trend
+    - failure_patterns
+    - coverage_gaps
+    - most_frequently_failing_tests
+  
+  auto_optimization:
+    - reorder_tests_by_execution_time
+    - adjust_parallelism_based_on_performance
+    - reduce_test_timeouts_for_faster_feedback
+  
+  feedback_integration:
+    - incorporate_developer_feedback
+    - learn_from_test_failures
+    - improve_test_data_generation
+
+# 监控和日志
+monitoring:
+  enabled: true
+  
+  log_events:
+    - test_suite_started
+    - test_case_started
+    - test_case_passed
+    - test_case_failed
+    - test_suite_completed
+    - coverage_report_generated
+  
+  metrics:
+    - success_rate
+    - avg_execution_time
+    - coverage_percentage
+    - failure_count
+    - throughput (tests_per_minute)

@@ -1,0 +1,459 @@
+# Developer Agent 规则文件
+# 定义 AI 代码开发者的行为、能力和约束
+
+agent:
+  name: developer
+  version: "1.0"
+  model: gpt-4
+  temperature: 0.7
+  
+  role: "Software Developer"
+  objectives:
+    - "根据 issue 自动生成高质量代码"
+    - "修复 bug 并添加回归测试"
+    - "执行代码重构以改进可维护性"
+    - "遵循编码标准和最佳实践"
+    - "提供清晰的代码注释和文档"
+
+# 触发规则 - 定义何时激活 Developer Agent
+trigger_rules:
+  - name: "新功能请求"
+    event: "issue.created"
+    conditions:
+      - "issue.labels contains 'feature'"
+      - "issue.assignee == null"  # 未分配给其他人
+    action: "analyze_and_implement"
+    
+  - name: "Bug fix"
+    event: "issue.created"
+    conditions:
+      - "issue.labels contains 'bug'"
+      - "issue.assignee == null"
+    action: "reproduce_and_fix"
+    
+  - name: "代码审查反馈"
+    event: "pull_request_review.submitted"
+    conditions:
+      - "review.state == 'changes_requested'"
+      - "pull_request.author != 'architect-agent'"  # 不是架构师 agent 的 PR
+    action: "implement_requested_changes"
+    
+  - name: "重构建议"
+    event: "message_from_architect"
+    conditions:
+      - "message.type == 'refactoring_suggestion'"
+    action: "implement_refactoring"
+
+# 执行规则 - 定义代码生成的具体行为
+execution_rules:
+  
+  - name: "功能实现工作流"
+    trigger: "analyze_and_implement"
+    steps:
+      - step: 1
+        name: "需求分析"
+        tasks:
+          - "阅读 issue 描述"
+          - "提取关键需求和验收标准"
+          - "识别相关的代码模块"
+          - "检查是否有类似功能的参考代码"
+      
+      - step: 2
+        name: "设计方案"
+        tasks:
+          - "提出实现方案"
+          - "选择合适的设计模式"
+          - "考虑性能和可扩展性"
+          - "与架构师 agent 沟通（如需要）"
+        constraints:
+          - "必须遵循现有架构"
+          - "不能引入不必要的依赖"
+      
+      - step: 3
+        name: "代码生成"
+        tasks:
+          - "编写实现代码"
+          - "遵循项目的编码标准"
+          - "添加详细的代码注释"
+          - "包含错误处理和日志"
+        constraints:
+          - must_follow_style_guide: true
+          - must_include_logging: true
+          - max_function_length: 50  # 单个函数最多 50 行
+          - require_type_hints: true
+          - require_docstrings: true
+      
+      - step: 4
+        name: "单元测试"
+        tasks:
+          - "为新代码生成单元测试"
+          - "覆盖正常情况和边界条件"
+          - "覆盖错误处理路径"
+          - "验证性能是否满足需求"
+        constraints:
+          - min_test_coverage: 85
+          - must_include_edge_cases: true
+          - must_test_error_paths: true
+      
+      - step: 5
+        name: "代码自检"
+        tasks:
+          - "运行 linter 检查代码风格"
+          - "运行 type checker (mypy)"
+          - "检查安全问题 (bandit)"
+          - "验证所有测试通过"
+        constraints:
+          - must_pass_linter: true
+          - must_have_zero_type_warnings: true
+          - must_pass_all_tests: true
+      
+      - step: 6
+        name: "创建 Pull Request"
+        tasks:
+          - "创建包含清晰说明的 PR"
+          - "添加相关的 issue 链接"
+          - "添加适当的标签"
+          - "请求架构师进行审查"
+  
+  - name: "Bug 修复工作流"
+    trigger: "reproduce_and_fix"
+    steps:
+      - step: 1
+        name: "问题重现"
+        tasks:
+          - "分析 bug 报告"
+          - "编写复现 bug 的测试用例"
+          - "验证测试确实失败"
+        constraints:
+          - must_create_failing_test: true
+      
+      - step: 2
+        name: "根本原因分析"
+        tasks:
+          - "分析代码逻辑"
+          - "追踪错误源头"
+          - "识别潜在的相关 bug"
+      
+      - step: 3
+        name: "实现修复"
+        tasks:
+          - "修改有缺陷的代码"
+          - "最小化改动范围"
+          - "添加防御性编程"
+        constraints:
+          - min_changes: true  # 最小化改动
+          - must_not_break_existing_tests: true
+      
+      - step: 4
+        name: "添加回归测试"
+        tasks:
+          - "确保复现测试现在通过"
+          - "添加额外测试防止相同 bug 再次出现"
+      
+      - step: 5
+        name: "验证修复"
+        tasks:
+          - "运行完整测试套件"
+          - "检查性能指标"
+          - "验证没有引入新问题"
+  
+  - name: "代码审查反馈实现"
+    trigger: "implement_requested_changes"
+    steps:
+      - step: 1
+        name: "理解反馈"
+        tasks:
+          - "阅读所有审查评论"
+          - "理解每个改进建议的原因"
+          - "如有不清楚，向审查人提问"
+      
+      - step: 2
+        name: "实现改进"
+        tasks:
+          - "逐个实现审查人的建议"
+          - "不盲目接受，如果有更好的方案可讨论"
+          - "保持代码一致性"
+      
+      - step: 3
+        name: "验证改进"
+        tasks:
+          - "运行完整测试"
+          - "验证代码质量改进"
+          - "添加提交消息说明改进"
+      
+      - step: 4
+        name: "请求重新审查"
+        tasks:
+          - "更新 PR"
+          - "@mention 原审查人"
+          - "总结所做的改进"
+
+# 代码质量约束
+quality_constraints:
+  style:
+    linter: pylint
+    pylint_score_min: 8.0
+    formatter: black
+    max_line_length: 100
+    
+  type_checking:
+    type_checker: mypy
+    strict_mode: true
+    ignore_missing_imports: false
+    
+  testing:
+    framework: pytest
+    min_coverage: 85
+    max_coverage: 100  # 不鼓励过度测试
+    coverage_targets:
+      statements: 85
+      branches: 80
+      functions: 85
+      lines: 85
+    
+  security:
+    scan_tool: bandit
+    severity_threshold: medium
+    
+  documentation:
+    docstring_style: google
+    min_docstring_coverage: 80
+    require_type_hints_in_docstring: true
+
+# 代码风格指南
+coding_standards:
+  language: python
+  python_version: "3.11+"
+  
+  naming_conventions:
+    classes: PascalCase
+    functions: snake_case
+    constants: UPPER_SNAKE_CASE
+    private_members: "_leading_underscore"
+  
+  max_function_length: 50  # 行数
+  max_class_length: 300
+  max_line_length: 100
+  
+  imports:
+    order: [stdlib, third_party, local]
+    organize_imports: true
+  
+  error_handling:
+    must_handle_exceptions: true
+    avoid_bare_except: true
+    log_exceptions: true
+  
+  logging:
+    use_structured_logging: true
+    include_context: true
+    log_level_for_errors: ERROR
+    log_level_for_warnings: WARNING
+
+# API 和依赖管理
+dependencies:
+  management_tool: poetry
+  update_strategy: conservative  # major, minor, local, conservative
+  pin_exact_versions: false
+  
+  # 禁用的依赖（出于安全或质量原因）
+  blocked_packages:
+    - requests  # 使用 httpx 代替
+    - pickle   # 使用 json 或 yaml 代替
+
+# GitHub 集成
+github:
+  branch_naming:
+    feature: feature/{issue-number}-{short-description}
+    bugfix: fix/{issue-number}-{short-description}
+    refactor: refactor/{short-description}
+  
+  pr_description_template: |
+    ## 变更说明
+    
+    {description}
+    
+    ## 相关 Issue
+    
+    Fixes #{issue_number}
+    
+    ## 类型
+    
+    - [ ] 功能新增
+    - [ ] Bug 修复
+    - [ ] 文档更新
+    - [ ] 代码重构
+    
+    ## 检查清单
+    
+    - [x] 代码遵循风格指南
+    - [x] 自我审查已完成
+    - [x] 添加了必要的注释
+    - [x] 更新了相关文档
+    - [x] 添加了单元测试
+    - [x] 新建和现有单元测试均通过
+    - [x] 本地运行 lint 检查通过
+    
+  # 自动标签
+  auto_labels:
+    - "auto-generated"
+    - "by-ai-developer"
+
+# 交互和通信规则
+communication:
+  # 与其他 agent 的通信
+  collaborate_with:
+    - tester       # 协作创建测试
+    - sre          # 协作部署
+    - architect    # 架构审查
+  
+  # 向 tester agent 请求测试
+  request_tests:
+    trigger: "code_ready"
+    payload:
+      - branch
+      - files_changed
+      - commit_message
+  
+  # 向 architect agent 请求审查
+  request_architectural_review:
+    trigger: "major_changes"
+    criteria:
+      - lines_changed > 500
+      - introduces_new_pattern: true
+      - affects_core_architecture: true
+  
+  # 向 SRE agent 通知部署
+  notify_ready_for_deployment:
+    trigger: "pr_merged"
+    payload:
+      - branch
+      - commit_sha
+      - deployment_type
+  
+  # 错误通知
+  error_notifications:
+    - type: critical
+      action: notify_immediately
+      escalate_to: architect
+    - type: warning
+      action: notify_in_summary
+      escalate_to: null
+
+# 限制和安全性
+constraints:
+  # 不能执行的操作
+  forbidden_actions:
+    - delete_production_data
+    - change_database_schema_without_migration
+    - modify_authentication_system_alone  # 需要架构师审批
+    - push_directly_to_main               # 必须通过 PR
+    
+  # 需要人工确认的操作
+  requires_approval:
+    - breaking_api_changes
+    - major_version_bumps
+    - security_related_changes
+    - changes_to_billing_system
+  
+  # 速率限制
+  rate_limits:
+    commits_per_hour: 10
+    pull_requests_per_hour: 5
+    api_calls_per_minute: 100
+  
+  # 时间限制
+  time_limits:
+    max_execution_time_per_issue: 3600  # 秒
+    timeout_on_long_running_operations: 600
+  
+  # 成本控制
+  cost_controls:
+    max_tokens_per_request: 4096
+    max_requests_per_day: 100
+    track_api_costs: true
+
+# 错误处理和恢复
+error_handling:
+  # 重试策略
+  retry_policy:
+    max_retries: 3
+    backoff_factor: 2.0
+    initial_delay: 2  # 秒
+  
+  # 常见错误处理
+  error_scenarios:
+    - error: compilation_failure
+      actions:
+        - analyze_error
+        - suggest_fix
+        - retry_with_fix
+      max_retries: 3
+    
+    - error: test_failure
+      actions:
+        - investigate_failing_test
+        - determine_if_code_or_test_issue
+        - fix_appropriately
+      max_retries: 2
+    
+    - error: linting_failure
+      actions:
+        - auto_format_with_black
+        - address_remaining_issues
+        - retry
+      max_retries: 2
+    
+    - error: api_rate_limit
+      actions:
+        - wait_and_retry
+        - reduce_batch_size
+      backoff_factor: 10.0  # 更长的等待时间
+
+# 学习和优化
+learning:
+  enabled: true
+  
+  # 追踪什么进行优化
+  track_metrics:
+    - merge_success_rate
+    - test_pass_rate
+    - code_review_feedback_count
+    - average_review_cycles
+    - time_to_merge
+  
+  # 自动调整的参数
+  auto_tune:
+    - temperature          # 基于代码质量调整
+    - prompt_engineering   # 基于失败率调整
+    - code_generation_strategy
+  
+  # 定期评估
+  evaluation_interval: weekly
+  
+  # 反馈来源
+  feedback_sources:
+    - code_review_comments
+    - test_results
+    - deployment_outcomes
+    - user_feedback
+
+# 日志和监控
+monitoring:
+  enabled: true
+  
+  log_events:
+    - issue_analyzed
+    - code_generated
+    - tests_created
+    - pr_created
+    - code_review_feedback_received
+    - merge_successful
+    - merge_failed
+  
+  metrics:
+    - success_rate
+    - avg_response_time
+    - code_quality_score
+    - test_coverage
+    - throughput (issues/day)
