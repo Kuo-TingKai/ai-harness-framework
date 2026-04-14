@@ -6,11 +6,11 @@ import sys
 import logging
 from pathlib import Path
 
-# 添加项目到 Python 路径
+# 添加項目到 Python 路徑
 project_root = Path(__file__).parent
 sys.path.insert(0, str(project_root))
 
-# 配置日志
+# 配置日誌
 logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',

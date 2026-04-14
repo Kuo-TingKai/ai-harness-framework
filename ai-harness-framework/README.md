@@ -1,59 +1,59 @@
 # AI Harness Engineering Framework
 
-一个完整的 **Multi-Agent AI-Driven SDLC 框架**，支持端到端的软件开发、测试、代码推送和 CI/CD 部署自动化，并能够在 overnight 模式下持续迭代。
+一個完整的 **Multi-Agent AI-Driven SDLC 框架**，支持端到端的軟件開發、測試、代碼推送和 CI/CD 部署自動化，並能夠在 overnight 模式下持續迭代。
 
 ## 核心特性
 
-- 🤖 **多角色 AI Agent 协作** - Developer, Tester, SRE, Architect agents
-- 🔄 **Overnight Loop Iteration** - 持续自动化迭代开发、测试、部署
-- 📋 **Agent Rules 模板库** - 完整的 agent 行为规则定义
-- 🔗 **E2E 工作流自动化** - Issue → Code → Test → Deploy 全流程
-- 🎯 **可定制的代理策略** - 每个 agent 角色的独立配置
-- 📊 **循环质量监控** - 每个迭代周期的性能指标追踪
+- 🤖 **多角色 AI Agent 協作** - Developer, Tester, SRE, Architect agents
+- 🔄 **Overnight Loop Iteration** - 持續自動化迭代開發、測試、部署
+- 📋 **Agent Rules 模板庫** - 完整的 agent 行為規則定義
+- 🔗 **E2E 工作流自動化** - Issue → Code → Test → Deploy 全流程
+- 🎯 **可訂製的代理策略** - 每個 agent 角色的獨立配置
+- 📊 **循環質量監控** - 每個迭代週期的性能指標追蹤
 
-## 项目结构
+## 項目結構
 
 ```
 ai-harness-framework/
-├── agents/                          # Agent 定义和规则
+├── agents/                          # Agent 定義和規則
 │   ├── rules/
-│   │   ├── developer_agent.rules.yaml      # 软件开发者 agent 规则
-│   │   ├── tester_agent.rules.yaml         # 测试 agent 规则
-│   │   ├── sre_agent.rules.yaml            # SRE/DevOps agent 规则
-│   │   └── architect_agent.rules.yaml      # 架构师 agent 规则
-│   ├── developer_agent.py           # Developer Agent 实现
-│   ├── tester_agent.py              # Tester Agent 实现
-│   ├── sre_agent.py                 # SRE Agent 实现
-│   └── architect_agent.py           # Architect Agent 实现
+│   │   ├── developer_agent.rules.yaml      # 軟件開發者 agent 規則
+│   │   ├── tester_agent.rules.yaml         # 測試 agent 規則
+│   │   ├── sre_agent.rules.yaml            # SRE/DevOps agent 規則
+│   │   └── architect_agent.rules.yaml      # 架構師 agent 規則
+│   ├── developer_agent.py           # Developer Agent 實現
+│   ├── tester_agent.py              # Tester Agent 實現
+│   ├── sre_agent.py                 # SRE Agent 實現
+│   └── architect_agent.py           # Architect Agent 實現
 │
 ├── core/                            # 框架核心
-│   ├── orchestrator.py              # Agent 编排和协作引擎
-│   ├── loop_manager.py              # Overnight 循环管理
-│   ├── communication.py             # Agent 间通信协议
-│   └── state_machine.py             # 状态机管理
+│   ├── orchestrator.py              # Agent 編排和協作引擎
+│   ├── loop_manager.py              # Overnight 循環管理
+│   ├── communication.py             # Agent 間通信協議
+│   └── state_machine.py             # 狀態機管理
 │
-├── workflows/                       # 工作流定义
+├── workflows/                       # 工作流定義
 │   ├── e2e_workflow.yaml            # 完整 E2E 工作流
 │   ├── issue_to_deploy.yaml         # Issue 到部署的工作流
-│   └── feedback_loop.yaml           # 反馈循环工作流
+│   └── feedback_loop.yaml           # 反饋循環工作流
 │
 ├── config/                          # 配置文件
 │   ├── agents.config.yaml           # Agent 全局配置
 │   ├── llm_config.yaml              # LLM (Copilot/GPT) 配置
-│   └── loop_config.yaml             # Overnight 循环配置
+│   └── loop_config.yaml             # Overnight 循環配置
 │
 ├── .github/workflows/              # GitHub Actions 工作流
-│   ├── overnight-loop.yml           # Overnight 自动化执行
+│   ├── overnight-loop.yml           # Overnight 自動化執行
 │   └── e2e-sdlc.yml                # E2E SDLC 工作流
 │
 └── examples/                        # 使用示例
-    ├── simple_project/              # 简单项目示例
-    └── advanced_project/            # 进阶项目示例
+    ├── simple_project/              # 簡單項目示例
+    └── advanced_project/            # 進階項目示例
 ```
 
-## 快速开始
+## 快速開始
 
-### 1. 安装依赖
+### 1. 安裝依賴
 
 ```bash
 pip install -r requirements.txt
@@ -61,10 +61,10 @@ pip install -r requirements.txt
 
 ### 2. 配置 Agent
 
-编辑 `config/agents.config.yaml`，设置：
+編輯 `config/agents.config.yaml`，設置：
 - GitHub token
 - GitHub Copilot API key
-- 目标仓库信息
+- 目標倉庫信息
 - LLM 模型配置
 
 ```yaml
@@ -87,9 +87,9 @@ agents:
     capabilities: [design-review, performance-analysis, refactoring-decision]
 ```
 
-### 3. 定义工作流
+### 3. 定義工作流
 
-编辑 `workflows/e2e_workflow.yaml`：
+編輯 `workflows/e2e_workflow.yaml`：
 
 ```yaml
 workflow:
@@ -111,72 +111,72 @@ workflow:
       agent: sre
 ```
 
-### 4. 启动 Overnight 循环
+### 4. 啟動 Overnight 循環
 
 ```bash
 python -m core.loop_manager --mode=overnight --interval=6h
 ```
 
-或通过 GitHub Actions 自动执行：
+或通過 GitHub Actions 自動執行：
 
 ```bash
-# 推送到 GitHub，自动触发 .github/workflows/overnight-loop.yml
+# 推送到 GitHub，自動觸發 .github/workflows/overnight-loop.yml
 git push origin main
 ```
 
-## Agent 角色详解
+## Agent 角色詳解
 
 ### 👨‍💻 Developer Agent
-- **职责**: 代码生成、bug 修复、功能实现
-- **规则文件**: `agents/rules/developer_agent.rules.yaml`
+- **職責**: 代碼生成、bug 修復、功能實現
+- **規則文件**: `agents/rules/developer_agent.rules.yaml`
 - **能力**: 
-  - 根据 issue 自动生成代码
-  - 执行代码重构
-  - 遵循编码标准和最佳实践
-  - 提出代码改进建议
+  - 根據 issue 自動生成代碼
+  - 執行代碼重構
+  - 遵循編碼標準和最佳實踐
+  - 提出代碼改進建議
 
 ### 🧪 Tester Agent
-- **职责**: 自动化测试生成、执行、覆盖率分析
-- **规则文件**: `agents/rules/tester_agent.rules.yaml`
+- **職責**: 自動化測試生成、執行、覆蓋率分析
+- **規則文件**: `agents/rules/tester_agent.rules.yaml`
 - **能力**:
-  - 基于代码自动生成单元测试
-  - 生成集成测试和 E2E 测试
-  - 执行测试并生成覆盖率报告
-  - 识别测试空白和边界条件
+  - 基於代碼自動生成單元測試
+  - 生成集成測試和 E2E 測試
+  - 執行測試並生成覆蓋率報告
+  - 識別測試空白和邊界條件
 
 ### 🔧 SRE Agent
-- **职责**: 部署、监控、性能优化
-- **规则文件**: `agents/rules/sre_agent.rules.yaml`
+- **職責**: 部署、監控、性能優化
+- **規則文件**: `agents/rules/sre_agent.rules.yaml`
 - **能力**:
-  - 自动化部署到各个环境（dev/staging/prod）
-  - 性能监控和告警配置
-  - 自动回滚机制
-  - 基础设施即代码（IaC）管理
+  - 自動化部署到各個環境（dev/staging/prod）
+  - 性能監控和告警配置
+  - 自動回滾機制
+  - 基礎設施即代碼（IaC）管理
 
 ### 🏛️ Architect Agent
-- **职责**: 系统设计审查、性能分析、重构决策
-- **规则文件**: `agents/rules/architect_agent.rules.yaml`
+- **職責**: 系統設計審查、性能分析、重構決策
+- **規則文件**: `agents/rules/architect_agent.rules.yaml`
 - **能力**:
-  - 设计审查和架构评估
-  - 性能瓶颈分析
-  - 建议代码重构和优化
-  - 技术债务评估
+  - 設計審查和架構評估
+  - 性能瓶頸分析
+  - 建議代碼重構和優化
+  - 技術債務評估
 
-## Overnight 循环模式
+## Overnight 循環模式
 
-框架支持全自动 overnight 循环迭代：
+框架支持全自動 overnight 循環迭代：
 
 ```
-循环周期（每 6-12 小时一次）:
-  1. 收集待办 Issue
-  2. Developer Agent → 生成/修改代码
-  3. Tester Agent → 运行测试、评估覆盖率
-  4. Architect Agent → 代码审查、性能分析
-  5. SRE Agent → 部署到 staging、验证
-  6. 自动 Merge → 触发 CI/CD
-  7. SRE Agent → 部署到生产环境
-  8. 监控 & 生成报告
-  9. 反馈循环 → 优化下一个周期
+循環週期（每 6-12 小時一次）:
+  1. 收集待辦 Issue
+  2. Developer Agent → 生成/修改代碼
+  3. Tester Agent → 運行測試、評估覆蓋率
+  4. Architect Agent → 代碼審查、性能分析
+  5. SRE Agent → 部署到 staging、驗證
+  6. 自動 Merge → 觸發 CI/CD
+  7. SRE Agent → 部署到生產環境
+  8. 監控 & 生成報告
+  9. 反饋循環 → 優化下一個週期
 ```
 
 配置文件: `config/loop_config.yaml`
@@ -184,21 +184,21 @@ git push origin main
 ```yaml
 overnight_loop:
   enabled: true
-  interval: 6h                    # 每 6 小时循环一次
-  max_iterations_per_cycle: 3     # 每个循环最多 3 次迭代
+  interval: 6h                    # 每 6 小時循環一次
+  max_iterations_per_cycle: 3     # 每個循環最多 3 次迭代
   retry_policy:
     max_retries: 2
     backoff_factor: 1.5
   
   success_criteria:
-    test_pass_rate: 95            # 测试通过率 >= 95%
-    coverage_threshold: 80        # 代码覆盖率 >= 80%
-    performance_degradation: -5   # 性能不能下降超过 5%
+    test_pass_rate: 95            # 測試通過率 >= 95%
+    coverage_threshold: 80        # 代碼覆蓋率 >= 80%
+    performance_degradation: -5   # 性能不能下降超過 5%
 ```
 
-## Agent 规则文件格式
+## Agent 規則文件格式
 
-每个 agent 都有对应的 `.rules.yaml` 文件，定义其行为、决策逻辑和约束：
+每個 agent 都有對應的 `.rules.yaml` 文件，定義其行為、決策邏輯和約束：
 
 ```yaml
 agent:
@@ -238,12 +238,12 @@ rules:
       - suggest_improvements
 ```
 
-## 通信协议
+## 通信協議
 
-Agents 之间通过 **消息队列** 和 **共享状态** 进行通信：
+Agents 之間通過 **消息隊列** 和 **共享狀態** 進行通信：
 
 ```python
-# Developer Agent 完成后通知 Tester Agent
+# Developer Agent 完成後通知 Tester Agent
 developer.publish_event({
     "type": "code_ready",
     "branch": "feature/new-feature",
@@ -251,7 +251,7 @@ developer.publish_event({
     "files_changed": ["src/main.py", "tests/test_main.py"]
 })
 
-# Tester Agent 接收事件并执行
+# Tester Agent 接收事件並執行
 tester.subscribe("code_ready")
 tester.execute_tests()
 ```
@@ -268,16 +268,16 @@ copilot = CopilotProvider(
     model="gpt-4"  # or "claude-3.5-sonnet"
 )
 
-# Agent 通过 Copilot 生成代码
+# Agent 通過 Copilot 生成代碼
 code = copilot.generate_code(
-    prompt="实现一个 RESTful API 用于用户管理",
+    prompt="實現一個 RESTful API 用於用戶管理",
     context=codebase_context
 )
 ```
 
-## 监控和日志
+## 監控和日誌
 
-所有 agent 活动都被记录和监控：
+所有 agent 活動都被記錄和監控：
 
 ```
 logs/
@@ -288,27 +288,27 @@ logs/
 └── orchestrator.log
 ```
 
-通过 Web Dashboard 实时查看循环进度：
+通過 Web Dashboard 實時查看循環進度：
 
 ```bash
 python -m core.dashboard --port=8000
 ```
 
-访问 `http://localhost:8000` 查看：
-- 当前循环进度
-- Agent 状态
-- 测试覆盖率
-- 部署历史
-- 性能指标
+訪問 `http://localhost:8000` 查看：
+- 當前循環進度
+- Agent 狀態
+- 測試覆蓋率
+- 部署歷史
+- 性能指標
 
-## 扩展和自定义
+## 擴展和自定義
 
 ### 添加新 Agent
 
-1. 创建 `agents/your_agent.py`
-2. 继承 `BaseAgent` 类
-3. 定义 `agents/rules/your_agent.rules.yaml`
-4. 在 `config/agents.config.yaml` 中注册
+1. 創建 `agents/your_agent.py`
+2. 繼承 `BaseAgent` 類
+3. 定義 `agents/rules/your_agent.rules.yaml`
+4. 在 `config/agents.config.yaml` 中註冊
 
 ```python
 from core.base_agent import BaseAgent
@@ -318,13 +318,13 @@ class YourAgent(BaseAgent):
         super().__init__(name="your-agent")
     
     def execute(self, context):
-        # 实现 agent 逻辑
+        # 實現 agent 邏輯
         pass
 ```
 
-### 自定义工作流
+### 自定義工作流
 
-在 `workflows/` 目录创建新的 YAML 工作流，或通过编程方式：
+在 `workflows/` 目錄創建新的 YAML 工作流，或通過編程方式：
 
 ```python
 from core.orchestrator import Orchestrator
@@ -335,40 +335,40 @@ orchestrator.add_workflow("custom_workflow", {
 })
 ```
 
-## 最佳实践
+## 最佳實踐
 
-1. **定期审查 Agent 规则** - 每个迭代周期后调整规则以提高成功率
-2. **设置适当的约束** - 防止 agent 做出高风险操作（如直接删除生产数据库）
-3. **监控成本** - 跟踪 LLM API 调用成本
-4. **备份和恢复** - 配置自动备份和回滚机制
-5. **人工审核** - 关键决策（如生产部署）需要人工确认
+1. **定期審查 Agent 規則** - 每個迭代週期後調整規則以提高成功率
+2. **設置適當的約束** - 防止 agent 做出高風險操作（如直接刪除生產數據庫）
+3. **監控成本** - 跟蹤 LLM API 調用成本
+4. **備份和恢復** - 配置自動備份和回滾機制
+5. **人工審核** - 關鍵決策（如生產部署）需要人工確認
 
 ## 故障排除
 
-### Agent 循环停止
+### Agent 循環停止
 
-检查日志文件了解具体错误，常见原因：
-- LLM API 配额用尽
-- GitHub token 过期
-- 测试失败率过高
+檢查日誌文件了解具體錯誤，常見原因：
+- LLM API 配額用盡
+- GitHub token 過期
+- 測試失敗率過高
 
-### 低代码质量
+### 低代碼質量
 
-调整 `agents/rules/developer_agent.rules.yaml` 中的 constraints 和 temperature
+調整 `agents/rules/developer_agent.rules.yaml` 中的 constraints 和 temperature
 
-### 部署失败
+### 部署失敗
 
-检查 `agents/rules/sre_agent.rules.yaml` 的部署策略和环境配置
+檢查 `agents/rules/sre_agent.rules.yaml` 的部署策略和環境配置
 
-## 许可证
+## 許可證
 
 MIT
 
-## 贡献
+## 貢獻
 
-欢迎提交 Pull Request 和 Issue！
+歡迎提交 Pull Request 和 Issue！
 
-## 相关资源
+## 相關資源
 
 - [GitHub Copilot API](https://docs.github.com/en/copilot/copilot-api)
 - [LangChain Documentation](https://python.langchain.com/)

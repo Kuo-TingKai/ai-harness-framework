@@ -1,18 +1,18 @@
 name: AI Harness E2E SDLC Workflow
 
 on:
-  # 手动触发
+  # 手動觸發
   workflow_dispatch:
   
-  # 按计划触发（每 6 小时一次）
+  # 按計劃觸發（每 6 小時一次）
   schedule:
     - cron: '0 */6 * * *'
   
-  # 当有 issue 创建时触发
+  # 當有 issue 創建時觸發
   issues:
     types: [opened]
   
-  # 当有 PR 创建时触发
+  # 當有 PR 創建時觸發
   pull_request:
     types: [opened, synchronize]
 
@@ -23,7 +23,7 @@ env:
 
 jobs:
   
-  # 阶段 1: Issue 分析和规划
+  # 階段 1: Issue 分析和規劃
   analyze_and_plan:
     name: "Analyze Issue & Plan"
     runs-on: ubuntu-latest
@@ -59,7 +59,7 @@ jobs:
           name: implementation-plan
           path: output/plan.md
 
-  # 阶段 2: 代码开发
+  # 階段 2: 代碼開發
   develop:
     name: "Develop & Code Generation"
     runs-on: ubuntu-latest
@@ -99,7 +99,7 @@ jobs:
           name: development-output
           path: output/
 
-  # 阶段 3: 自动化测试
+  # 階段 3: 自動化測試
   test:
     name: "Automated Testing"
     runs-on: ubuntu-latest
@@ -152,7 +152,7 @@ jobs:
               body: `## 🧪 Test Results\n\n**Coverage:** ${results.coverage}%\n**Passed:** ${results.passed}/${results.total}\n[View Full Report](test-results)`
             });
 
-  # 阶段 4: 代码审查
+  # 階段 4: 代碼審查
   review:
     name: "Code Review"
     runs-on: ubuntu-latest
@@ -202,7 +202,7 @@ jobs:
               });
             }
 
-  # 阶段 5: 合并和部署到 Staging
+  # 階段 5: 合併和部署到 Staging
   merge_and_stage:
     name: "Merge & Deploy to Staging"
     runs-on: ubuntu-latest
@@ -262,7 +262,7 @@ jobs:
             --environment staging \
             --url ${{ steps.deploy.outputs.url }}
 
-  # 阶段 6: 生产部署（仅在计划部署时）
+  # 階段 6: 生產部署（僅在計劃部署時）
   deploy_prod:
     name: "Deploy to Production"
     runs-on: ubuntu-latest
@@ -306,7 +306,7 @@ jobs:
             --environment production \
             --reason "Deployment monitoring detected issues"
 
-  # 阶段 7: 生成报告
+  # 階段 7: 生成報告
   report:
     name: "Generate Report"
     runs-on: ubuntu-latest
@@ -365,7 +365,7 @@ jobs:
               labels: ['automated-report', 'ai-harness']
             });
 
-  # 失败处理
+  # 失敗處理
   handle_failure:
     name: "Handle Workflow Failure"
     runs-on: ubuntu-latest

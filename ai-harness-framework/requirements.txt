@@ -1,9 +1,9 @@
-# Python 依赖文件
+# Python 依賴文件
 
 # Core dependencies
-python-dotenv==1.0.0           # 环境变量管理
+python-dotenv==1.0.0           # 環境變量管理
 pyyaml==6.0.1                  # YAML 解析
-requests==2.31.0               # HTTP 客户端
+requests==2.31.0               # HTTP 客戶端
 
 # GitHub & Git Integration
 PyGithub==1.59.1              # GitHub API
@@ -22,7 +22,7 @@ pyarrow==12.0.0
 # Testing & Quality
 pytest==7.4.0
 pytest-cov==4.1.0
-pytest-xdist==3.3.1           # 并行测试
+pytest-xdist==3.3.1           # 並行測試
 pytest-mock==3.11.1
 pytest-timeout==2.1.0
 coverage==7.2.0
@@ -33,7 +33,7 @@ black==23.7.0
 mypy==1.4.1
 isort==5.12.0
 flake8==6.1.0
-bandit==1.7.5                 # 安全检查
+bandit==1.7.5                 # 安全檢查
 
 # Async & Concurrency
 asyncio==3.4.3
@@ -51,7 +51,7 @@ psycopg2-binary==2.9.6        # PostgreSQL
 
 # CLI & User Interface
 click==8.1.7
-rich==13.5.1                  # 格式化输出
+rich==13.5.1                  # 格式化輸出
 tabulate==0.9.0
 
 # Documentation
@@ -72,4 +72,4 @@ terraform==1.5.0
 # Utilities
 python-dateutil==2.8.2
 pytz==2023.3
-tenacity==8.2.3               # 重试机制
+tenacity==8.2.3               # 重試機制

@@ -1,6 +1,6 @@
 """
 AI Harness Framework - Core Orchestrator
-负责协调多个 AI agents 完成 E2E SDLC 工作流
+負責協調多個 AI agents 完成 E2E SDLC 工作流
 """
 
 import json
@@ -15,7 +15,7 @@ logger = logging.getLogger(__name__)
 
 
 class AgentRole(Enum):
-    """Agent 角色定义"""
+    """Agent 角色定義"""
     DEVELOPER = "developer"
     TESTER = "tester"
     SRE = "sre"
@@ -24,7 +24,7 @@ class AgentRole(Enum):
 
 @dataclass
 class WorkflowStage:
-    """工作流阶段"""
+    """工作流階段"""
     stage_id: int
     name: str
     description: str
@@ -39,7 +39,7 @@ class WorkflowStage:
 
 @dataclass
 class WorkflowRun:
-    """工作流运行记录"""
+    """工作流運行記錄"""
     run_id: str
     issue_number: int
     stages: List[WorkflowStage]
@@ -56,14 +56,14 @@ class WorkflowRun:
 
 
 class Orchestrator:
-    """协调所有 agents 的编排引擎"""
+    """協調所有 agents 的編排引擎"""
     
     def __init__(self, config_path: str = "config/agents.config.yaml"):
         """
-        初始化编排引擎
+        初始化編排引擎
         
         Args:
-            config_path: Agent 配置文件路径
+            config_path: Agent 配置文件路徑
         """
         self.config = self._load_config(config_path)
         self.agents = {}
@@ -71,7 +71,7 @@ class Orchestrator:
         self._initialize_agents()
     
     def _load_config(self, config_path: str) -> Dict:
-        """加载配置文件"""
+        """加載配置文件"""
         with open(config_path, 'r') as f:
             return yaml.safe_load(f)
     
@@ -81,7 +81,7 @@ class Orchestrator:
             if agent_config.get("enabled"):
                 agent_name = agent_config["name"]
                 logger.info(f"初始化 Agent: {agent_name}")
-                # TODO: 动态加载 agent 类
+                # TODO: 動態加載 agent 類
                 self.agents[agent_name] = {
                     "config": agent_config,
                     "status": "ready"
@@ -89,21 +89,21 @@ class Orchestrator:
     
     def execute_workflow(self, issue_number: int, workflow_name: str = "e2e_workflow") -> WorkflowRun:
         """
-        执行完整的工作流
+        執行完整的工作流
         
         Args:
-            issue_number: GitHub issue 编号
-            workflow_name: 工作流名称
+            issue_number: GitHub issue 編號
+            workflow_name: 工作流名稱
         
         Returns:
-            WorkflowRun 对象
+            WorkflowRun 對象
         """
         run_id = f"run-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}-{issue_number}"
         
-        # 加载工作流定义
+        # 加載工作流定義
         workflow = self._load_workflow(workflow_name)
         
-        # 创建工作流运行
+        # 創建工作流運行
         stages = [
             WorkflowStage(
                 stage_id=s["stage_id"],
@@ -123,34 +123,34 @@ class Orchestrator:
         
         self.workflow_runs[run_id] = run
         
-        # 执行工作流
+        # 執行工作流
         self._execute_stages(run, issue_number)
         
         return run
     
     def _load_workflow(self, workflow_name: str) -> Dict:
-        """加载工作流定义"""
+        """加載工作流定義"""
         workflow_file = f"workflows/{workflow_name}.yaml"
         with open(workflow_file, 'r') as f:
             return yaml.safe_load(f)
     
     def _execute_stages(self, run: WorkflowRun, issue_number: int):
-        """执行工作流的所有阶段"""
+        """執行工作流的所有階段"""
         run.status = "running"
         
         for stage in run.stages:
-            logger.info(f"开始阶段: {stage.name}")
+            logger.info(f"開始階段: {stage.name}")
             stage.status = "running"
             stage.start_time = datetime.utcnow().isoformat()
             
             try:
-                # 执行阶段
+                # 執行階段
                 result = self._execute_stage(stage, issue_number)
                 stage.result = result
                 stage.status = "completed"
                 
             except Exception as e:
-                logger.error(f"阶段 {stage.name} 失败: {str(e)}")
+                logger.error(f"階段 {stage.name} 失敗: {str(e)}")
                 stage.status = "failed"
                 stage.error = str(e)
                 run.status = "failed"
@@ -166,14 +166,14 @@ class Orchestrator:
     
     def _execute_stage(self, stage: WorkflowStage, issue_number: int) -> Dict:
         """
-        执行单个阶段
+        執行單個階段
         
         Args:
-            stage: 工作流阶段
-            issue_number: issue 编号
+            stage: 工作流階段
+            issue_number: issue 編號
         
         Returns:
-            阶段执行结果
+            階段執行結果
         """
         agent_name = stage.actor.value
         agent = self.agents.get(agent_name)
@@ -181,10 +181,10 @@ class Orchestrator:
         if not agent:
             raise ValueError(f"Agent {agent_name} 未找到")
         
-        logger.info(f"调用 Agent {agent_name} 执行阶段 {stage.name}")
+        logger.info(f"調用 Agent {agent_name} 執行階段 {stage.name}")
         
-        # TODO: 实现实际的 agent 调用逻辑
-        # 这里应该调用相应的 agent 方法
+        # TODO: 實現實際的 agent 調用邏輯
+        # 這裡應該調用相應的 agent 方法
         
         return {
             "agent": agent_name,
@@ -195,32 +195,32 @@ class Orchestrator:
     
     def publish_event(self, event_type: str, data: Dict):
         """
-        发布事件给其他 agents
+        發布事件給其他 agents
         
         Args:
-            event_type: 事件类型
-            data: 事件数据
+            event_type: 事件類型
+            data: 事件數據
         """
-        logger.info(f"发布事件: {event_type}")
-        logger.debug(f"事件数据: {json.dumps(data)}")
+        logger.info(f"發布事件: {event_type}")
+        logger.debug(f"事件數據: {json.dumps(data)}")
         
-        # TODO: 实现消息队列/事件总线逻辑
+        # TODO: 實現消息隊列/事件總線邏輯
     
     def subscribe_event(self, agent_name: str, event_type: str, callback):
         """
-        订阅事件
+        訂閱事件
         
         Args:
-            agent_name: Agent 名称
-            event_type: 事件类型
-            callback: 回调函数
+            agent_name: Agent 名稱
+            event_type: 事件類型
+            callback: 回調函數
         """
-        logger.info(f"Agent {agent_name} 订阅事件: {event_type}")
+        logger.info(f"Agent {agent_name} 訂閱事件: {event_type}")
         
-        # TODO: 实现消息队列订阅逻辑
+        # TODO: 實現消息隊列訂閱邏輯
     
     def get_workflow_status(self, run_id: str) -> Dict:
-        """获取工作流运行状态"""
+        """獲取工作流運行狀態"""
         run = self.workflow_runs.get(run_id)
         if not run:
             return None
@@ -245,7 +245,7 @@ class Orchestrator:
     
     @staticmethod
     def _calculate_duration(start_time: str, end_time: str) -> Optional[int]:
-        """计算持续时间（秒）"""
+        """計算持續時間（秒）"""
         if not start_time or not end_time:
             return None
         
@@ -255,76 +255,76 @@ class Orchestrator:
 
 
 class LoopManager:
-    """管理 overnight 循环"""
+    """管理 overnight 循環"""
     
     def __init__(self, config_path: str = "config/loop_config.yaml", orchestrator: Orchestrator = None):
         """
-        初始化循环管理器
+        初始化循環管理器
         
         Args:
-            config_path: 循环配置文件路径
-            orchestrator: 编排引擎实例
+            config_path: 循環配置文件路徑
+            orchestrator: 編排引擎實例
         """
         self.config = self._load_config(config_path)
         self.orchestrator = orchestrator or Orchestrator()
         self.loop_history = []
     
     def _load_config(self, config_path: str) -> Dict:
-        """加载循环配置"""
+        """加載循環配置"""
         with open(config_path, 'r') as f:
             return yaml.safe_load(f)
     
     def run_overnight_loop(self, max_iterations: int = None):
         """
-        运行 overnight 循环
+        運行 overnight 循環
         
         Args:
-            max_iterations: 最大迭代次数（如果不提供则使用配置）
+            max_iterations: 最大迭代次數（如果不提供則使用配置）
         """
         loop_config = self.config.get("overnight_loop", {})
         
         if not loop_config.get("enabled"):
-            logger.warning("Overnight 循环已禁用")
+            logger.warning("Overnight 循環已禁用")
             return
         
         max_iterations = max_iterations or self.config.get("cycle", {}).get("max_iterations_per_cycle", 3)
         
-        logger.info(f"启动 Overnight 循环，最多 {max_iterations} 次迭代")
+        logger.info(f"啟動 Overnight 循環，最多 {max_iterations} 次迭代")
         
         for iteration in range(1, max_iterations + 1):
-            logger.info(f"开始迭代 {iteration}/{max_iterations}")
+            logger.info(f"開始迭代 {iteration}/{max_iterations}")
             
             try:
                 self._run_iteration(iteration)
             except Exception as e:
-                logger.error(f"迭代 {iteration} 失败: {str(e)}")
-                # 基于配置决定是否继续或中断
+                logger.error(f"迭代 {iteration} 失敗: {str(e)}")
+                # 基於配置決定是否繼續或中斷
                 if not self.config.get("failure_handling", {}).get("task_failure", {}).get("retry"):
                     break
             
-            # 迭代间延迟
+            # 迭代間延遲
             delay = self.config.get("iterations", {}).get("delay_between_iterations", 300)
-            logger.info(f"等待 {delay} 秒后进行下一迭代")
+            logger.info(f"等待 {delay} 秒後進行下一迭代")
         
-        logger.info("Overnight 循环完成")
+        logger.info("Overnight 循環完成")
     
     def _run_iteration(self, iteration_num: int):
         """
-        运行单个迭代
+        運行單個迭代
         
         Args:
-            iteration_num: 迭代编号
+            iteration_num: 迭代編號
         """
-        # TODO: 实现完整的迭代逻辑
+        # TODO: 實現完整的迭代邏輯
         # 1. 收集未完成的 issues
-        # 2. 为每个 issue 执行工作流
-        # 3. 收集指标
-        # 4. 检查质量门槛
+        # 2. 為每個 issue 執行工作流
+        # 3. 收集指標
+        # 4. 檢查質量門檻
         pass
     
     def collect_unfinished_work(self) -> List[Dict]:
         """收集未完成的 issues"""
-        # TODO: 实现从 GitHub 收集 issues 的逻辑
+        # TODO: 實現從 GitHub 收集 issues 的邏輯
         pass
 
 
@@ -334,11 +334,11 @@ if __name__ == "__main__":
     
     orchestrator = Orchestrator()
     
-    # 执行工作流
+    # 執行工作流
     # run = orchestrator.execute_workflow(issue_number=123)
-    # print(f"工作流运行 ID: {run.run_id}")
-    # print(f"状态: {run.status}")
+    # print(f"工作流運行 ID: {run.run_id}")
+    # print(f"狀態: {run.status}")
     
-    # 启动 overnight 循环
+    # 啟動 overnight 循環
     # loop_manager = LoopManager(orchestrator=orchestrator)
     # loop_manager.run_overnight_loop()

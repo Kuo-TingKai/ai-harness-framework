@@ -1,11 +1,11 @@
 name: Overnight AI Harness Loop
 
 on:
-  # 每 6 小时运行一次
+  # 每 6 小時運行一次
   schedule:
     - cron: '0 */6 * * *'
   
-  # 手动触发进行测试
+  # 手動觸發進行測試
   workflow_dispatch:
     inputs:
       loop_iterations:
@@ -27,8 +27,8 @@ jobs:
     
     strategy:
       matrix:
-        iteration: [1, 2, 3]  # 注: 从 loop_config.yaml 读取
-      max-parallel: 1         # 顺序执行迭代
+        iteration: [1, 2, 3]  # 註: 從 loop_config.yaml 讀取
+      max-parallel: 1         # 順序執行迭代
     
     steps:
       - uses: actions/checkout@v4
@@ -94,7 +94,7 @@ jobs:
         run: |
           python -m agents.sre_agent monitor_all \
             --environment staging \
-            --duration 600    # 10 分钟
+            --duration 600    # 10 分鐘
       
       - name: "Iteration ${{ matrix.iteration }}: Publish Metrics"
         if: always()
@@ -110,7 +110,7 @@ jobs:
           name: iteration-${{ matrix.iteration }}-report
           path: output/iteration-${{ matrix.iteration }}-report.json
   
-  # 循环完成后的收尾
+  # 循環完成後的收尾
   finalize_loop:
     name: "Finalize Loop Cycle"
     runs-on: ubuntu-latest
@@ -200,7 +200,7 @@ jobs:
               labels: ['quality-warning', 'overnight-loop']
             });
   
-  # 如果循环失败，处理失败
+  # 如果循環失敗，處理失敗
   handle_loop_failure:
     name: "Handle Loop Failure"
     runs-on: ubuntu-latest

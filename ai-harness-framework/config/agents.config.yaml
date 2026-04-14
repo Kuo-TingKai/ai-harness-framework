@@ -1,20 +1,20 @@
 # Agent 全局配置文件
-# 定义所有参与 E2E SDLC 的 AI Agent
+# 定義所有參與 E2E SDLC 的 AI Agent
 
 llm_provider:
   type: github-copilot          # 支持: github-copilot, openai, anthropic
-  api_key: ${GITHUB_TOKEN}      # 从环境变量读取
+  api_key: ${GITHUB_TOKEN}      # 從環境變量讀取
   base_url: https://api.github.com
-  model: gpt-4                  # 默认模型
-  temperature: 0.7              # 创意度 (0-1，越高越创意)
+  model: gpt-4                  # 默認模型
+  temperature: 0.7              # 創意度 (0-1，越高越創意)
   max_tokens: 4096
   timeout: 30
 
-# Agent 定义
+# Agent 定義
 agents:
   - name: developer
     role: software-developer
-    description: "负责代码生成、bug 修复和功能实现"
+    description: "負責代碼生成、bug 修復和功能實現"
     enabled: true
     
     # 能力配置
@@ -33,8 +33,8 @@ agents:
       
     # Agent 特定配置
     config:
-      code_style: pep8          # Python 编码标准
-      language: python          # 主要编程语言
+      code_style: pep8          # Python 編碼標準
+      language: python          # 主要編程語言
       frameworks:
         - django
         - fastapi
@@ -42,12 +42,12 @@ agents:
       enforce_type_hints: true
       min_docstring_coverage: 80
       
-    # 规则文件路径
+    # 規則文件路徑
     rules_file: agents/rules/developer_agent.rules.yaml
     
   - name: tester
     role: qa-engineer
-    description: "负责自动化测试生成和执行"
+    description: "負責自動化測試生成和執行"
     enabled: true
     
     capabilities:
@@ -60,13 +60,13 @@ agents:
     
     llm_config:
       model: gpt-4
-      temperature: 0.5          # 测试需要更低的创意度
+      temperature: 0.5          # 測試需要更低的創意度
       max_tokens: 2048
       
     config:
       framework: pytest
-      min_coverage: 80          # 最低代码覆盖率
-      test_timeout: 300         # 单个测试超时时间 (秒)
+      min_coverage: 80          # 最低代碼覆蓋率
+      test_timeout: 300         # 單個測試超時時間 (秒)
       parallel_execution: true
       performance_baseline:
         response_time_ms: 100
@@ -76,7 +76,7 @@ agents:
     
   - name: sre
     role: devops-engineer
-    description: "负责部署、监控和基础设施管理"
+    description: "負責部署、監控和基礎設施管理"
     enabled: true
     
     capabilities:
@@ -94,23 +94,23 @@ agents:
       max_tokens: 2048
       
     config:
-      container_tech: docker    # 容器技术
-      orchestration: kubernetes # 编排平台
+      container_tech: docker    # 容器技術
+      orchestration: kubernetes # 編排平台
       deployment_strategy: blue-green  # 部署策略: blue-green, canary, rolling
       environments:
         - dev
         - staging
         - production
-      approval_required:         # 哪些环境需要人工审批
+      approval_required:         # 哪些環境需要人工審批
         - production
       auto_rollback_on_error: true
-      health_check_interval: 30  # 健康检查间隔 (秒)
+      health_check_interval: 30  # 健康檢查間隔 (秒)
       
     rules_file: agents/rules/sre_agent.rules.yaml
     
   - name: architect
     role: system-architect
-    description: "负责系统设计审查和架构决策"
+    description: "負責系統設計審查和架構決策"
     enabled: true
     
     capabilities:
@@ -133,7 +133,7 @@ agents:
         - scalability
         - maintainability
         - security
-      min_quality_score: 7.0    # 0-10 的质量评分
+      min_quality_score: 7.0    # 0-10 的質量評分
       
     rules_file: agents/rules/architect_agent.rules.yaml
 
@@ -143,22 +143,22 @@ communication:
   broker: rabbitmq              # 支持: rabbitmq, kafka, redis
   connection_string: ${RABBITMQ_CONNECTION_STRING}
   
-  # 消息超时设置
-  message_timeout: 300          # 消息过期时间 (秒)
+  # 消息超時設置
+  message_timeout: 300          # 消息過期時間 (秒)
   retry_policy:
     max_retries: 3
     backoff_factor: 2.0
     
-# 状态管理
+# 狀態管理
 state_management:
   type: redis                   # 支持: redis, postgresql
   connection_string: ${REDIS_CONNECTION_STRING}
-  persistence: true            # 持久化状态
+  persistence: true            # 持久化狀態
   
-# 日志配置
+# 日誌配置
 logging:
   level: INFO
-  format: json                  # 日志格式: json, text
+  format: json                  # 日誌格式: json, text
   output_dir: logs
   retention_days: 30
   
@@ -175,11 +175,11 @@ github:
     refactor: refactor
     docs: documentation
     
-  # 自动合并配置
+  # 自動合併配置
   auto_merge:
     enabled: true
     require_all_checks_pass: true
-    require_code_review: false   # 如果为 true，需要人工审核
+    require_code_review: false   # 如果為 true，需要人工審核
     
   # Webhook 配置
   webhooks:
@@ -187,13 +187,13 @@ github:
     pull_request_events: true
     issue_events: true
     
-# 监控和告警
+# 監控和告警
 monitoring:
   enabled: true
   prometheus_enabled: true
   prometheus_port: 9090
   
-  # 告警规则
+  # 告警規則
   alerts:
     - name: high_test_failure_rate
       condition: test_failure_rate > 0.1
@@ -207,7 +207,7 @@ monitoring:
       condition: approval_pending_duration > 3600
       action: escalate_to_oncall
 
-# Slack 集成（可选）
+# Slack 集成（可選）
 slack:
   enabled: false
   webhook_url: ${SLACK_WEBHOOK_URL}
@@ -215,7 +215,7 @@ slack:
     notifications: "#ai-harness-notifications"
     incidents: "#incidents"
     
-# 数据库配置（用于存储循环历史）
+# 數據庫配置（用於存儲循環歷史）
 database:
   type: postgresql
   connection_string: ${DATABASE_URL}
@@ -230,6 +230,6 @@ security:
     enabled: true
     requests_per_minute: 1000
     
-  # 环境变量加密
+  # 環境變量加密
   encrypt_secrets: true
   encryption_key: ${ENCRYPTION_KEY}

@@ -1,23 +1,23 @@
-# Overnight 循环配置文件
-# 定义全自动 AI Agent 迭代循环的参数
+# Overnight 循環配置文件
+# 定義全自動 AI Agent 迭代循環的參數
 
 overnight_loop:
   enabled: true
-  description: "无人值守自动化 E2E SDLC 循环"
+  description: "無人值守自動化 E2E SDLC 循環"
   
-  # 循环频率
+  # 循環頻率
   schedule:
     type: cron
-    expression: "0 */6 * * *"      # 每 6 小时运行一次
+    expression: "0 */6 * * *"      # 每 6 小時運行一次
     
-    # 或指定间隔
+    # 或指定間隔
     interval:
       value: 6
       unit: hours
     
-    # 禁用循环的时间段
+    # 禁用循環的時間段
     disabled_hours:
-      - 9         # 工作时间（9:00-18:00）禁用，避免影响人类工程师
+      - 9         # 工作時間（9:00-18:00）禁用，避免影響人類工程師
       - 10
       - 11
       - 12
@@ -29,22 +29,22 @@ overnight_loop:
     
     timezone: UTC
 
-# 每个循环周期的配置
+# 每個循環週期的配置
 cycle:
   
-  max_duration: 3600              # 单个循环最多运行 60 分钟
+  max_duration: 3600              # 單個循環最多運行 60 分鐘
   
   stages:
     - name: "收集"
-      description: "收集待处理的 issues 和 pull requests"
+      description: "收集待處理的 issues 和 pull requests"
       timeout: 300
       tasks:
         - fetch_open_issues
         - fetch_open_prs
         - prioritize_issues_by_label
       
-    - name: "开发"
-      description: "Developer Agent 生成或修改代码"
+    - name: "開發"
+      description: "Developer Agent 生成或修改代碼"
       timeout: 1200
       tasks:
         - assign_issues_to_developer_agent
@@ -55,8 +55,8 @@ cycle:
         max_retries: 2
         backoff_factor: 1.5
       
-    - name: "测试"
-      description: "Tester Agent 运行全面测试"
+    - name: "測試"
+      description: "Tester Agent 運行全面測試"
       timeout: 1800
       tasks:
         - tester_run_unit_tests
@@ -64,25 +64,25 @@ cycle:
         - tester_generate_coverage_report
       
       success_criteria:
-        test_pass_rate: 95          # 测试通过率 >= 95%
-        coverage: 80                # 代码覆盖率 >= 80%
+        test_pass_rate: 95          # 測試通過率 >= 95%
+        coverage: 80                # 代碼覆蓋率 >= 80%
       
       on_failure:
         action: notify_developer_and_retry
         max_retries: 1
       
-    - name: "审查"
-      description: "Architect Agent 进行代码审查"
+    - name: "審查"
+      description: "Architect Agent 進行代碼審查"
       timeout: 600
       tasks:
         - architect_review_code
         - architect_check_performance
         - architect_approve_or_request_changes
       
-      auto_approve: false          # 关键决策不自动批准
+      auto_approve: false          # 關鍵決策不自動批准
       
-    - name: "合并"
-      description: "合并通过审查的 PRs"
+    - name: "合併"
+      description: "合併通過審查的 PRs"
       timeout: 300
       tasks:
         - squash_and_merge_prs
@@ -94,8 +94,8 @@ cycle:
         - no_breaking_changes
       
     - name: "部署"
-      description: "SRE Agent 部署到各环境"
-      timeout: 2400              # 部署可能需要较长时间
+      description: "SRE Agent 部署到各環境"
+      timeout: 2400              # 部署可能需要較長時間
       tasks:
         - sre_deploy_to_staging
         - sre_run_smoke_tests
@@ -113,21 +113,21 @@ cycle:
           - response_time_p99 > 500ms
           - more_than_1_pod_crash
       
-    - name: "监控"
-      description: "监控部署后的系统健康"
+    - name: "監控"
+      description: "監控部署後的系統健康"
       timeout: 900
       tasks:
         - monitor_metrics
         - monitor_error_rates
         - monitor_performance
       
-      observation_period: 1800     # 部署后监控 30 分钟
+      observation_period: 1800     # 部署後監控 30 分鐘
       
       on_failure:
         action: trigger_rollback
       
-    - name: "分析和报告"
-      description: "生成循环总结和指标"
+    - name: "分析和報告"
+      description: "生成循環總結和指標"
       timeout: 300
       tasks:
         - generate_cycle_report
@@ -135,78 +135,78 @@ cycle:
         - create_summary_issue
         - send_notifications
 
-# 迭代和反馈
+# 迭代和反饋
 iterations:
   
-  # 每个循环内的最大迭代次数
+  # 每個循環內的最大迭代次數
   max_iterations_per_cycle: 3
   
-  # 迭代之间的延迟
+  # 迭代之間的延遲
   delay_between_iterations: 300   # 秒
   
-  # 退出条件
+  # 退出條件
   exit_conditions:
     - all_issues_resolved
     - max_iterations_reached
     - error_rate_too_high
     - cycle_timeout_exceeded
   
-  # 迭代中学到的内容应用到下一个迭代
+  # 迭代中學到的內容應用到下一個迭代
   learning_between_iterations:
     enabled: true
     apply_to:
-      - test_selection (运行最相关的测试)
+      - test_selection (運行最相關的測試)
       - code_generation_strategy
       - performance_optimization_hints
 
-# 质量门槛 - 不满足会阻止部署
+# 質量門檻 - 不滿足會阻止部署
 quality_gates:
   
   code_quality:
     enabled: true
     rules:
-      - name: "代码覆盖率"
+      - name: "代碼覆蓋率"
         threshold: 80
         on_fail: block_deployment
       
-      - name: "Linter 检查"
+      - name: "Linter 檢查"
         threshold: 0_errors
         on_fail: block_deployment
       
-      - name: "类型检查"
+      - name: "類型檢查"
         threshold: 0_major_errors
         on_fail: block_deployment
       
-      - name: "安全扫描"
+      - name: "安全掃描"
         threshold: 0_critical_vulnerabilities
         on_fail: block_deployment
   
   test_quality:
     enabled: true
     rules:
-      - name: "单元测试通过率"
+      - name: "單元測試通過率"
         threshold: 100
         on_fail: block_deployment
       
-      - name: "集成测试通过率"
+      - name: "集成測試通過率"
         threshold: 95
         on_fail: request_manual_review
   
   performance:
     enabled: true
     rules:
-      - name: "API 响应时间"
+      - name: "API 響應時間"
         threshold: 200ms (p99)
         on_fail: request_architect_review
       
-      - name: "性能回归"
+      - name: "性能回歸"
         threshold: -5% (vs baseline)
         on_fail: investigate_and_optimize
 
-# 失败处理
+# 失敗處理
 failure_handling:
   
-  # 单个任务失败
+  # 單個任務失敗
   task_failure:
     action: retry_or_skip
     max_retries: 2
@@ -215,7 +215,7 @@ failure_handling:
       - not_critical
       - already_failed_in_previous_cycle
   
-  # 整个阶段失败
+  # 整個階段失敗
   stage_failure:
     action: notify_and_skip_dependent_stages
     
@@ -225,7 +225,7 @@ failure_handling:
         - deployment
       action: stop_cycle_and_notify
   
-  # 循环失败
+  # 循環失敗
   cycle_failure:
     action: generate_failure_report
     
@@ -245,10 +245,10 @@ failure_handling:
         - suggestions_for_fix
         - logs_and_diagnostics
 
-# 资源管理
+# 資源管理
 resources:
   
-  # API 配额管理
+  # API 配額管理
   api_quotas:
     github_api_calls_per_cycle: 1000
     llm_api_calls_per_cycle: 500
@@ -258,15 +258,15 @@ resources:
   cost_limits:
     max_cost_per_cycle: 100         # USD
     max_compute_minutes: 300
-    alert_threshold: 80             # 成本达到 80% 时告警
+    alert_threshold: 80             # 成本達到 80% 時告警
   
-  # 并发限制
+  # 並發限制
   concurrency:
     max_parallel_tasks: 5
     max_concurrent_deployments: 1
     max_concurrent_tests: 3
 
-# 状态和恢复
+# 狀態和恢復
 state_management:
   
   persist_state: true
@@ -275,13 +275,13 @@ state_management:
   recovery_on_crash:
     enabled: true
     strategy: resume_from_last_checkpoint
-    checkpoint_interval: 300        # 每 5 分钟保存一个检查点
+    checkpoint_interval: 300        # 每 5 分鐘保存一個檢查點
   
   idempotency:
     enabled: true
     deduplicate_operations: true
 
-# 安全性和审计
+# 安全性和審計
 security:
   
   audit_logging:
@@ -362,7 +362,7 @@ notifications:
     pagerduty:
       integration_key: ${PAGERDUTY_KEY}
 
-# 日志和可观测性
+# 日誌和可觀測性
 observability:
   
   logging:
@@ -401,32 +401,32 @@ observability:
       - performance_trends
       - deployment_frequency
 
-# 定位参数调试
+# 定位參數調試
 tuning:
   
-  # 自动调整这些参数以优化循环
+  # 自動調整這些參數以優化循環
   auto_tuning:
-    enabled: false                  # 默认禁用，避免意外行为变化
+    enabled: false                  # 默認禁用，避免意外行為變化
     
     tune_parameters:
       - max_iterations_per_cycle
-      - test_patterns            # 运行哪些测试
+      - test_patterns            # 運行哪些測試
       - deployment_strategy
       - monitoring_duration
   
-  # 实验性功能
+  # 實驗性功能
   experimental_features:
-    use_advanced_llms: false       # 使用更高级的 LLM 模型
-    enable_multi_agent_debates: false  # 在决策前让多个 agents 辩论
-    enable_self_healing: false     # 允许 agents 自动修复问题
+    use_advanced_llms: false       # 使用更高級的 LLM 模型
+    enable_multi_agent_debates: false  # 在決策前讓多個 agents 辯論
+    enable_self_healing: false     # 允許 agents 自動修復問題
 
-# 管理台选项
+# 管理台選項
 admin:
   
   manual_triggers:
-    skip_to_stage: false           # 允许跳过到特定阶段
-    force_deployment: false        # 绕过质量门槛强制部署
-    disable_rollback: false        # 禁用自动回滚
+    skip_to_stage: false           # 允許跳過到特定階段
+    force_deployment: false        # 繞過質量門檻強制部署
+    disable_rollback: false        # 禁用自動回滾
   
   debug_mode:
     enabled: false
@@ -435,4 +435,4 @@ admin:
   
   dry_run:
     enabled: false
-    description: "模拟运行而不进行实际部署"
+    description: "模擬運行而不進行實際部署"

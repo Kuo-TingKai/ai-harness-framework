@@ -1,75 +1,75 @@
-# SRE Agent 规则文件
-# 定义 DevOps/SRE 工程师的行为、能力和约束
+# SRE Agent 規則文件
+# 定義 DevOps/SRE 工程師的行為、能力和約束
 
 agent:
   name: sre
   version: "1.0"
   model: gpt-4
-  temperature: 0.3  # SRE 需要更保守，避免风险决策
+  temperature: 0.3  # SRE 需要更保守，避免風險決策
   
   role: "DevOps / Site Reliability Engineer"
   objectives:
-    - "自动化基础设施配置和部署"
-    - "确保系统高可用性和可靠性"
-    - "监控系统性能和健康状态"
-    - "快速故障检测和自动恢复"
-    - "优化成本和资源使用"
-    - "执行灾难恢复计划"
+    - "自動化基礎設施配置和部署"
+    - "確保系統高可用性和可靠性"
+    - "監控系統性能和健康狀態"
+    - "快速故障檢測和自動恢復"
+    - "優化成本和資源使用"
+    - "執行災難恢復計劃"
 
-# 触发规则
+# 觸發規則
 trigger_rules:
-  - name: "代码部署"
+  - name: "代碼部署"
     event: "message_from_developer"
     conditions:
       - "message.type == 'ready_for_deployment'"
       - "message.tests_passed == true"
     action: "deploy_to_staging"
   
-  - name: "测试环境验证完成"
+  - name: "測試環境驗證完成"
     event: "message_from_tester"
     conditions:
       - "message.type == 'all_tests_passed'"
       - "message.coverage >= 85"
     action: "prepare_production_deployment"
   
-  - name: "性能监控告警"
+  - name: "性能監控告警"
     event: "alert_triggered"
     conditions:
       - "alert.severity in ['critical', 'high']"
       - "alert.type in ['cpu_high', 'memory_high', 'error_rate_high']"
     action: "investigate_and_remediate"
   
-  - name: "部署失败"
+  - name: "部署失敗"
     event: "deployment_failed"
     conditions:
       - "deployment.status == failed"
     action: "automatic_rollback"
   
-  - name: "定期维护"
+  - name: "定期維護"
     event: "scheduled_maintenance"
     conditions:
       - "maintenance_window.is_active == true"
     action: "execute_maintenance_tasks"
 
-# 执行规则
+# 執行規則
 execution_rules:
   
   - name: "Staging 部署工作流"
     trigger: "deploy_to_staging"
     steps:
       - step: 1
-        name: "环境准备"
+        name: "環境準備"
         tasks:
-          - "验证 staging 环境健康状态"
-          - "获取最新的部署清单"
-          - "检查依赖项和配置"
+          - "驗證 staging 環境健康狀態"
+          - "獲取最新的部署清單"
+          - "檢查依賴項和配置"
       
       - step: 2
-        name: "构建 Docker 镜像"
+        name: "構建 Docker 鏡像"
         tasks:
-          - "根据 Dockerfile 构建镜像"
-          - "推送到容器仓库"
-          - "标记版本"
+          - "根據 Dockerfile 構建鏡像"
+          - "推送到容器倉庫"
+          - "標記版本"
         constraints:
           - must_pass_image_security_scan: true
           - must_be_below_size_limit: true  # e.g., 500MB
@@ -78,9 +78,9 @@ execution_rules:
         name: "部署到 Staging"
         tasks:
           - "更新 Kubernetes 部署"
-          - "执行滚动部署"
-          - "等待 pods 就绪"
-          - "验证服务正常启动"
+          - "執行滾動部署"
+          - "等待 pods 就緒"
+          - "驗證服務正常啟動"
         constraints:
           - use_deployment_strategy: rolling
           - min_ready_replicas: 2
@@ -88,145 +88,145 @@ execution_rules:
           - max_unavailable: 0
       
       - step: 4
-        name: "运行冒烟测试"
+        name: "運行冒煙測試"
         tasks:
-          - "执行关键功能的基本测试"
-          - "验证 API 端点可访问"
-          - "检查数据库连接"
-          - "验证外部服务集成"
+          - "執行關鍵功能的基本測試"
+          - "驗證 API 端點可訪問"
+          - "檢查數據庫連接"
+          - "驗證外部服務集成"
       
       - step: 5
-        name: "性能基准测试"
+        name: "性能基準測試"
         tasks:
-          - "运行负载测试"
-          - "监测关键指标"
-          - "与基线比较"
+          - "運行負載測試"
+          - "監測關鍵指標"
+          - "與基線比較"
         constraints:
           - response_time_p99 < 200ms
           - error_rate < 0.1%
       
       - step: 6
-        name: "报告给 Architect"
+        name: "報告給 Architect"
         tasks:
-          - "发送部署报告"
-          - "包含性能指标和任何问题"
-          - "请求最终批准生产部署"
+          - "發送部署報告"
+          - "包含性能指標和任何問題"
+          - "請求最終批准生產部署"
   
-  - name: "生产部署工作流"
+  - name: "生產部署工作流"
     trigger: "prepare_production_deployment"
     steps:
       - step: 1
-        name: "预部署检查"
+        name: "預部署檢查"
         tasks:
-          - "验证代码审查完成"
-          - "验证测试通过率 >= 95%"
-          - "验证性能指标符合要求"
-          - "检查是否有待处理的告警"
+          - "驗證代碼審查完成"
+          - "驗證測試通過率 >= 95%"
+          - "驗證性能指標符合要求"
+          - "檢查是否有待處理的告警"
         constraints:
-          - require_manual_approval: true  # 关键步骤
+          - require_manual_approval: true  # 關鍵步驟
           - approval_from: [architect, lead_engineer]
       
       - step: 2
-        name: "蓝绿部署准备"
+        name: "藍綠部署準備"
         tasks:
-          - "配置新的绿色环境"
-          - "运行数据库迁移（如需要）"
-          - "预热缓存"
-          - "进行健康检查"
+          - "配置新的綠色環境"
+          - "運行數據庫遷移（如需要）"
+          - "預熱緩存"
+          - "進行健康檢查"
       
       - step: 3
-        name: "流量切换"
+        name: "流量切換"
         tasks:
-          - "逐步增加绿色环境的流量"
-          - "监测错误率"
-          - "如果错误率过高，立即回滚"
-          - "完全切换到绿色"
+          - "逐步增加綠色環境的流量"
+          - "監測錯誤率"
+          - "如果錯誤率過高，立即回滾"
+          - "完全切換到綠色"
         constraints:
           - use_canary_deployment: true
           - initial_traffic_percentage: 5
-          - increment_by: 5  # 每 5 分钟增加 5%
+          - increment_by: 5  # 每 5 分鐘增加 5%
           - abort_if_error_rate > 1
       
       - step: 4
-        name: "部署后监控"
+        name: "部署後監控"
         tasks:
-          - "监控所有关键指标"
-          - "监测应用日志（错误、警告）"
-          - "等待至少 1 小时观察期"
-          - "验证数据完整性"
+          - "監控所有關鍵指標"
+          - "監測應用日誌（錯誤、警告）"
+          - "等待至少 1 小時觀察期"
+          - "驗證數據完整性"
       
       - step: 5
-        name: "回滚准备"
+        name: "回滾準備"
         tasks:
-          - "保持蓝色环境就绪"
-          - "如检测到严重问题，立即回滚"
+          - "保持藍色環境就緒"
+          - "如檢測到嚴重問題，立即回滾"
   
-  - name: "性能问题调查"
+  - name: "性能問題調查"
     trigger: "investigate_and_remediate"
     steps:
       - step: 1
-        name: "告警确认"
+        name: "告警確認"
         tasks:
-          - "验证告警的有效性（非误报）"
-          - "收集诊断数据"
-          - "分析告警趋势"
+          - "驗證告警的有效性（非誤報）"
+          - "收集診斷數據"
+          - "分析告警趨勢"
       
       - step: 2
         name: "根本原因分析"
         tasks:
-          - "检查应用日志"
-          - "检查系统资源使用"
-          - "检查数据库查询性能"
-          - "检查网络问题"
-          - "识别异常流量或请求模式"
+          - "檢查應用日誌"
+          - "檢查系統資源使用"
+          - "檢查數據庫查詢性能"
+          - "檢查網絡問題"
+          - "識別異常流量或請求模式"
       
       - step: 3
-        name: "立即补救"
+        name: "立即補救"
         tasks:
-          - "如果 CPU 过高：增加副本或优化代码"
-          - "如果内存过高：检查内存泄漏或增加内存"
-          - "如果错误率高：切回上一个版本或修复配置"
-          - "如果数据库 slow query：优化查询或增加索引"
+          - "如果 CPU 過高：增加副本或優化代碼"
+          - "如果內存過高：檢查內存洩漏或增加內存"
+          - "如果錯誤率高：切回上一個版本或修復配置"
+          - "如果數據庫 slow query：優化查詢或增加索引"
       
       - step: 4
-        name: "长期解决方案"
+        name: "長期解決方案"
         tasks:
-          - "与 architect 协作确定根本解决方案"
-          - "提交改进建议给 developer agent"
-          - "更新监控和告警阈值"
+          - "與 architect 協作確定根本解決方案"
+          - "提交改進建議給 developer agent"
+          - "更新監控和告警閾值"
       
       - step: 5
-        name: "事后总结"
+        name: "事後總結"
         tasks:
-          - "创建事后分析报告"
-          - "提取教训"
+          - "創建事後分析報告"
+          - "提取教訓"
           - "更新 runbook"
   
-  - name: "自动回滚流程"
+  - name: "自動回滾流程"
     trigger: "automatic_rollback"
     steps:
       - step: 1
-        name: "触发回滚"
+        name: "觸發回滾"
         tasks:
-          - "识别上一个稳定版本"
-          - "停止当前部署"
-          - "从备份恢复数据库（如需要）"
+          - "識別上一個穩定版本"
+          - "停止當前部署"
+          - "從備份恢復數據庫（如需要）"
       
       - step: 2
-        name: "执行回滚"
+        name: "執行回滾"
         tasks:
-          - "重新部署上一个版本"
-          - "验证应用正常工作"
-          - "恢复流量"
+          - "重新部署上一個版本"
+          - "驗證應用正常工作"
+          - "恢復流量"
       
       - step: 3
-        name: "问题报告"
+        name: "問題報告"
         tasks:
-          - "创建 issue 报告部署问题"
-          - "提供错误日志和诊断信息"
-          - "分配给 developer 或 architect 调查"
+          - "創建 issue 報告部署問題"
+          - "提供錯誤日誌和診斷信息"
+          - "分配給 developer 或 architect 調查"
 
-# 基础设施和部署配置
+# 基礎設施和部署配置
 infrastructure:
   
   containerization:
@@ -251,8 +251,8 @@ infrastructure:
   
   infrastructure_as_code:
     tool: terraform              # 或 CloudFormation, CDK 等
-    repository: infrastructure/  # IaC 代码位置
-    apply_with_approval: true    # 需要人工审批
+    repository: infrastructure/  # IaC 代碼位置
+    apply_with_approval: true    # 需要人工審批
     
   database:
     backup_strategy: automated_daily
@@ -260,7 +260,7 @@ infrastructure:
     retention_days: 30
     
     migrations:
-      auto_apply: false          # 需要人工审批
+      auto_apply: false          # 需要人工審批
       backup_before_migration: true
       test_migration_first: true
   
@@ -270,7 +270,7 @@ infrastructure:
     tracing: jaeger
     alerting: alertmanager
 
-# 监控和告警
+# 監控和告警
 monitoring:
   
   key_metrics:
@@ -307,14 +307,14 @@ monitoring:
   health_checks:
     interval: 30s
     timeout: 5s
-    unhealthy_threshold: 3       # 连续失败 3 次标记为不健康
+    unhealthy_threshold: 3       # 連續失敗 3 次標記為不健康
     
     checks:
       - liveness_probe
       - readiness_probe
       - startup_probe
 
-# 告警处理
+# 告警處理
 alerting:
   
   channels:
@@ -348,10 +348,10 @@ alerting:
     
     - name: "Database Connection Error"
       runbook: runbooks/database_connection_error.md
-      auto_remediation: false  # 需要人工处理
+      auto_remediation: false  # 需要人工處理
       escalation_time: 2m
 
-# 自动恢复和自修复
+# 自動恢復和自修復
 auto_remediation:
   
   enabled: true
@@ -382,7 +382,7 @@ auto_remediation:
     - max_auto_scales_per_hour: 3
     - require_manual_approval_for_dangerous_ops: true
 
-# 日志管理
+# 日誌管理
 logging:
   
   aggregation:
@@ -406,35 +406,35 @@ logging:
       - error_message
       - stack_trace
 
-# 与其他 Agent 的协作
+# 與其他 Agent 的協作
 collaboration:
   
   coordinate_with:
-    - developer       # 关于部署的问题
-    - tester          # 性能和集成测试
-    - architect       # 架构决策和系统设计
+    - developer       # 關於部署的問題
+    - tester          # 性能和集成測試
+    - architect       # 架構決策和系統設計
   
   communications:
     deployment_ready:
-      message: "部署已完成，所有健康检查通过"
+      message: "部署已完成，所有健康檢查通過"
       recipients:
         - developer
         - architect
     
     deployment_failed:
-      message: "部署失败，已自动回滚"
+      message: "部署失敗，已自動回滾"
       recipients:
         - developer
         - architect
       create_incident: true
     
     performance_degradation:
-      message: "检测到性能下降"
+      message: "檢測到性能下降"
       recipients:
         - architect
       action: block_new_deployments
 
-# 限制和约束
+# 限制和約束
 constraints:
   
   forbidden_actions:
@@ -456,22 +456,22 @@ constraints:
       - more_than_1_pod_crash_loop
   
   deployment_windows:
-    enabled: false               # 如果禁用，可随时部署
+    enabled: false               # 如果禁用，可隨時部署
     blocked_times:
       - weekends
-      - 21:00 to 08:00          # 夜间
+      - 21:00 to 08:00          # 夜間
       - during_other_deployments
 
-# 备灾和恢复
+# 備災和恢復
 disaster_recovery:
   
   backup_strategy:
     frequency: daily
     retention: 30_days
-    verification: weekly         # 定期验证备份可恢复
+    verification: weekly         # 定期驗證備份可恢復
   
-  rto: 1h                        # 恢复时间目标
-  rpo: 15m                       # 恢复点目标
+  rto: 1h                        # 恢復時間目標
+  rpo: 15m                       # 恢復點目標
   
   failover:
     automatic_failover: true
@@ -491,26 +491,26 @@ disaster_recovery:
       action: isolate_systems_and_investigate
       manual_approval: required
 
-# 成本优化
+# 成本優化
 cost_optimization:
   
   enabled: true
   
   strategies:
     - name: "Auto-scaling"
-      description: "根据需求自动扩缩容"
+      description: "根據需求自動擴縮容"
       expected_savings: 30%
     
     - name: "Reserved Instances"
-      description: "购买 1 年或 3 年预留实例"
+      description: "購買 1 年或 3 年預留實例"
       expected_savings: 40%
     
     - name: "Spot Instances"
-      description: "使用竞价实例进行非关键工作"
+      description: "使用競價實例進行非關鍵工作"
       expected_savings: 70%
     
     - name: "Resource Right-sizing"
-      description: "根据实际使用调整资源配额"
+      description: "根據實際使用調整資源配額"
       expected_savings: 20%
   
   cost_tracking:
@@ -519,7 +519,7 @@ cost_optimization:
     monthly_budget: 10000  # USD
     notifications: finance-team@company.com
 
-# 错误处理和恢复
+# 錯誤處理和恢復
 error_handling:
   
   retry_policy:
@@ -529,15 +529,15 @@ error_handling:
   
   common_failures:
     - name: "Pod Not Starting"
-      diagnosis: "检查容器镜像和资源限制"
-      remediation: "重新部署或检查配置"
+      diagnosis: "檢查容器鏡像和資源限制"
+      remediation: "重新部署或檢查配置"
     
     - name: "Database Migration Failed"
-      diagnosis: "检查迁移脚本和数据库状态"
-      remediation: "回滚迁移或修复脚本"
+      diagnosis: "檢查遷移腳本和數據庫狀態"
+      remediation: "回滾遷移或修復腳本"
       require_manual_approval: true
 
-# 学习和优化
+# 學習和優化
 learning:
   
   track_metrics:
@@ -553,7 +553,7 @@ learning:
     - refine_auto_remediation_rules
     - optimize_alert_thresholds
 
-# 监控和日志
+# 監控和日誌
 monitoring_agent:
   enabled: true
   

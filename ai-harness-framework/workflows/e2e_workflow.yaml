@@ -1,23 +1,23 @@
-# E2E SDLC 工作流定义
-# 定义完整的 AI Agent 协作工作流
+# E2E SDLC 工作流定義
+# 定義完整的 AI Agent 協作工作流
 
 workflow:
   name: "E2E SDLC Automation with AI Agent Collaboration"
   version: "1.0"
-  description: "完整的端到端软件开发生命周期自动化，包含开发、测试、代码审查和部署"
+  description: "完整的端到端軟件開發生命週期自動化，包含開發、測試、代碼審查和部署"
   
-  # 工作流编排
+  # 工作流編排
   orchestration:
     type: state_machine
     parallelization: allowed
-    fail_fast: false               # 不在第一个失败时停止
+    fail_fast: false               # 不在第一個失敗時停止
 
-# 工作流中的阶段
+# 工作流中的階段
 stages:
   
   - stage_id: 1
     name: "Issue Analysis & Planning"
-    description: "分析 GitHub Issue 并制定实现计划"
+    description: "分析 GitHub Issue 並制定實現計劃"
     
     trigger:
       type: issue_created
@@ -26,18 +26,18 @@ stages:
         - "issue.labels contains 'feature' OR 'bug'"
     
     actors:
-      - architect                 # 架构师先评审
+      - architect                 # 架構師先評審
       - developer
     
     actions:
       - action: "analyze_issue"
         agent: architect
-        description: "读取 issue，提出架构方案"
+        description: "讀取 issue，提出架構方案"
         timeout: 300
       
       - action: "create_implementation_plan"
         agent: developer
-        description: "基于架构方案，制定代码实现计划"
+        description: "基於架構方案，制定代碼實現計劃"
         timeout: 300
       
       - action: "estimate_effort"
@@ -56,7 +56,7 @@ stages:
   
   - stage_id: 2
     name: "Code Implementation"
-    description: "Developer Agent 实现代码变更"
+    description: "Developer Agent 實現代碼變更"
     
     trigger:
       type: previous_stage_complete
@@ -68,12 +68,12 @@ stages:
     actions:
       - action: "create_feature_branch"
         agent: developer
-        description: "创建特性分支"
+        description: "創建特性分支"
         timeout: 60
       
       - action: "generate_code"
         agent: developer
-        description: "使用 GitHub Copilot 生成代码"
+        description: "使用 GitHub Copilot 生成代碼"
         timeout: 1800
         config:
           model: gpt-4
@@ -82,12 +82,12 @@ stages:
       
       - action: "run_local_tests"
         agent: developer
-        description: "本地运行测试"
+        description: "本地運行測試"
         timeout: 600
       
       - action: "fix_issues"
         agent: developer
-        description: "修复 linter 和测试失败"
+        description: "修復 linter 和測試失敗"
         timeout: 1800
         retry_policy:
           max_retries: 3
@@ -95,7 +95,7 @@ stages:
       
       - action: "commit_and_push"
         agent: developer
-        description: "提交代码并推送"
+        description: "提交代碼並推送"
         timeout: 300
     
     output:
@@ -110,7 +110,7 @@ stages:
   
   - stage_id: 3
     name: "Automated Testing"
-    description: "Tester Agent 运行全面的自动化测试"
+    description: "Tester Agent 運行全面的自動化測試"
     
     trigger:
       type: pull_request_opened
@@ -122,34 +122,34 @@ stages:
     actions:
       - action: "generate_tests"
         agent: tester
-        description: "为新代码生成测试用例"
+        description: "為新代碼生成測試用例"
         timeout: 1200
       
       - action: "run_unit_tests"
         agent: tester
-        description: "运行单元测试"
+        description: "運行單元測試"
         timeout: 600
         parallel: true
       
       - action: "run_integration_tests"
         agent: tester
-        description: "运行集成测试"
+        description: "運行集成測試"
         timeout: 1200
         parallel: true
       
       - action: "analyze_coverage"
         agent: tester
-        description: "分析代码覆盖率"
+        description: "分析代碼覆蓋率"
         timeout: 300
       
       - action: "run_performance_tests"
         agent: tester
-        description: "运行性能基准测试"
+        description: "運行性能基準測試"
         timeout: 1200
       
       - action: "generate_test_report"
         agent: tester
-        description: "生成测试报告"
+        description: "生成測試報告"
         timeout: 300
     
     output:
@@ -164,7 +164,7 @@ stages:
   
   - stage_id: 4
     name: "Code Review"
-    description: "Architect Agent 进行代码审查"
+    description: "Architect Agent 進行代碼審查"
     
     trigger:
       type: previous_stage_complete
@@ -176,22 +176,22 @@ stages:
     actions:
       - action: "analyze_design"
         agent: architect
-        description: "评审代码设计和架构"
+        description: "評審代碼設計和架構"
         timeout: 600
       
       - action: "check_performance"
         agent: architect
-        description: "分析性能影响"
+        description: "分析性能影響"
         timeout: 300
       
       - action: "verify_security"
         agent: architect
-        description: "安全审查"
+        description: "安全審查"
         timeout: 300
       
       - action: "generate_feedback"
         agent: architect
-        description: "生成代码审查反馈"
+        description: "生成代碼審查反饋"
         timeout: 300
       
       - action: "approve_or_request_changes"
@@ -211,7 +211,7 @@ stages:
   
   - stage_id: 5
     name: "Fix Review Comments"
-    description: "如果有反馈，Developer Agent 进行修复"
+    description: "如果有反饋，Developer Agent 進行修復"
     
     trigger:
       type: conditional
@@ -224,17 +224,17 @@ stages:
     actions:
       - action: "analyze_feedback"
         agent: developer
-        description: "分析审查反馈"
+        description: "分析審查反饋"
         timeout: 300
       
       - action: "implement_changes"
         agent: developer
-        description: "实现建议的改进"
+        description: "實現建議的改進"
         timeout: 1200
       
       - action: "run_tests"
         agent: developer
-        description: "验证改进后的代码"
+        description: "驗證改進後的代碼"
         timeout: 600
       
       - action: "push_changes"
@@ -242,7 +242,7 @@ stages:
         description: "推送修改"
         timeout: 300
     
-    # 循环回到审查阶段
+    # 循環回到審查階段
     repeat_stage: 4
     max_cycles: 3
     
@@ -252,7 +252,7 @@ stages:
   
   - stage_id: 6
     name: "Staging Deployment"
-    description: "SRE Agent 部署到 Staging 环境"
+    description: "SRE Agent 部署到 Staging 環境"
     
     trigger:
       type: previous_stage_complete
@@ -264,29 +264,29 @@ stages:
     actions:
       - action: "build_docker_image"
         agent: sre
-        description: "构建 Docker 镜像"
+        description: "構建 Docker 鏡像"
         timeout: 600
       
       - action: "push_to_registry"
         agent: sre
-        description: "推送到容器仓库"
+        description: "推送到容器倉庫"
         timeout: 300
       
       - action: "deploy_to_staging"
         agent: sre
-        description: "部署到 staging 环境"
+        description: "部署到 staging 環境"
         timeout: 900
         deployment_strategy: rolling
       
       - action: "run_smoke_tests"
         agent: sre
-        description: "运行冒烟测试"
+        description: "運行冒煙測試"
         timeout: 600
       
       - action: "monitor_staging"
         agent: sre
-        description: "监控 staging 环境"
-        timeout: 1800          # 30 分钟观察期
+        description: "監控 staging 環境"
+        timeout: 1800          # 30 分鐘觀察期
     
     output:
       - deployment_id
@@ -300,7 +300,7 @@ stages:
   
   - stage_id: 7
     name: "Merge & Main Deployment"
-    description: "合并代码到 main 分支并部署到生产环境"
+    description: "合併代碼到 main 分支並部署到生產環境"
     
     trigger:
       type: previous_stage_complete
@@ -313,27 +313,27 @@ stages:
     actions:
       - action: "squash_and_merge"
         agent: developer
-        description: "合并 PR 到 main 分支"
+        description: "合併 PR 到 main 分支"
         timeout: 300
         merge_strategy: squash_and_merge
       
       - action: "deploy_to_production"
         agent: sre
-        description: "部署到生产环境"
+        description: "部署到生產環境"
         timeout: 1200
         deployment_strategy: blue_green
         canary_percentage: 5    # 先部署 5% 流量
-        canary_duration: 300    # 观察 5 分钟
+        canary_duration: 300    # 觀察 5 分鐘
       
       - action: "gradual_traffic_shift"
         agent: sre
-        description: "逐步增加生产流量"
+        description: "逐步增加生產流量"
         timeout: 1800
         traffic_increment: 25   # 每次增加 25%
-        increment_interval: 300 # 每 5 分钟增加一次
+        increment_interval: 300 # 每 5 分鐘增加一次
     
     approval_required: true
-    manual_approval: optional  # 可以自动部署或等待批准
+    manual_approval: optional  # 可以自動部署或等待批准
     
     output:
       - merged_branch
@@ -346,7 +346,7 @@ stages:
   
   - stage_id: 8
     name: "Production Monitoring"
-    description: "SRE Agent 监控生产环境"
+    description: "SRE Agent 監控生產環境"
     
     trigger:
       type: previous_stage_complete
@@ -358,8 +358,8 @@ stages:
     actions:
       - action: "monitor_metrics"
         agent: sre
-        description: "监控关键应用指标"
-        timeout: 3600        # 1 小时
+        description: "監控關鍵應用指標"
+        timeout: 3600        # 1 小時
         metrics:
           - response_time
           - error_rate
@@ -369,12 +369,12 @@ stages:
       
       - action: "check_alerts"
         agent: sre
-        description: "检查是否有告警触发"
-        timeout: 0           # 持续监控
+        description: "檢查是否有告警觸發"
+        timeout: 0           # 持續監控
       
       - action: "auto_rollback_if_needed"
         agent: sre
-        description: "如检测到严重问题自动回滚"
+        description: "如檢測到嚴重問題自動回滾"
         timeout: 600
         triggers:
           - error_rate > 1%
@@ -392,7 +392,7 @@ stages:
   
   - stage_id: 9
     name: "Reporting & Feedback"
-    description: "生成循环报告和反馈"
+    description: "生成循環報告和反饋"
     
     trigger:
       type: previous_stage_complete
@@ -405,22 +405,22 @@ stages:
     actions:
       - action: "collect_metrics"
         agent: architect
-        description: "收集全流程指标"
+        description: "收集全流程指標"
         timeout: 300
       
       - action: "generate_report"
         agent: architect
-        description: "生成详细报告"
+        description: "生成詳細報告"
         timeout: 300
       
       - action: "create_summary_issue"
         agent: architect
-        description: "在 GitHub 创建总结 issue"
+        description: "在 GitHub 創建總結 issue"
         timeout: 300
       
       - action: "send_notifications"
         agent: architect
-        description: "发送通知给团队"
+        description: "發送通知給團隊"
         timeout: 100
     
     output:
@@ -432,7 +432,7 @@ stages:
       - report_generated
       - team_notified
 
-# 条件和分支
+# 條件和分支
 conditionals:
   
   - condition: "issue.type == 'feature'"
@@ -450,7 +450,7 @@ conditionals:
   - condition: "tests_failed"
     workflow_path: failure_investigation_workflow
 
-# 工作流参数
+# 工作流參數
 parameters:
   
   deployment_strategy:
@@ -470,7 +470,7 @@ parameters:
     type: boolean
     default: true
 
-# 工作流执行策略
+# 工作流執行策略
 execution:
   
   parallelization:
@@ -478,9 +478,9 @@ execution:
     max_parallel_stages: 3
   
   timeouts:
-    total_workflow_timeout: 7200       # 2 小时
-    stage_timeout_default: 600         # 10 分钟
-    action_timeout_default: 300        # 5 分钟
+    total_workflow_timeout: 7200       # 2 小時
+    stage_timeout_default: 600         # 10 分鐘
+    action_timeout_default: 300        # 5 分鐘
   
   retry_policy:
     enabled: true
@@ -496,7 +496,7 @@ execution:
       data_modifications: automatic
       infrastructure_changes: manual
 
-# 工作流元数据和监控
+# 工作流元數據和監控
 metadata:
   
   version: "1.0"

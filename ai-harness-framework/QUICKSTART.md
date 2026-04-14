@@ -1,25 +1,25 @@
-# AI Harness Framework - 快速入门指南
+# AI Harness Framework - 快速入門指南
 
 ## 📖 概述
 
-这是一个完整的 **AI-Driven Harness Engineering 框架**，支持多角色 AI agents 自动化完整的 E2E 软件开发生命周期（SDLC），并支持 24/7 overnight 无人值守循环迭代。
+這是一個完整的 **AI-Driven Harness Engineering 框架**，支持多角色 AI agents 自動化完整的 E2E 軟件開發生命週期（SDLC），並支持 24/7 overnight 無人值守循環迭代。
 
-## 🚀 5 分钟快速开始
+## 🚀 5 分鐘快速開始
 
-### 1. 克隆并安装
+### 1. 克隆並安裝
 
 ```bash
 cd ai-harness-framework
 pip install -r requirements.txt
 ```
 
-### 2. 配置环境变量
+### 2. 配置環境變量
 
 ```bash
 cp .env.example .env
 ```
 
-编辑 `.env` 文件，设置：
+編輯 `.env` 文件，設置：
 
 ```env
 # GitHub
@@ -31,18 +31,18 @@ GITHUB_REPO_NAME=your-repo
 COPILOT_API_KEY=your-copilot-key         # GitHub Copilot API key
 LLM_MODEL=gpt-4                           # 或 claude-3.5-sonnet
 
-# 消息队列
+# 消息隊列
 RABBITMQ_CONNECTION_STRING=amqp://guest:guest@localhost:5672/
 REDIS_CONNECTION_STRING=redis://localhost:6379/0
 
-# 监控
+# 監控
 SLACK_WEBHOOK_URL=https://hooks.slack.com/...
 ```
 
-### 3. 启动本地测试
+### 3. 啟動本地測試
 
 ```bash
-# 执行一次完整的工作流（以 issue #123 为例）
+# 執行一次完整的工作流（以 issue #123 為例）
 python -c "
 from core.orchestrator import Orchestrator
 orch = Orchestrator()
@@ -53,10 +53,10 @@ print(f'Workflow Status: {run.status}')
 
 ### 4. 配置 GitHub Actions
 
-推送代码到 GitHub，工作流会自动：
-- 监听新的 GitHub issues
-- 自动触发 E2E 工作流
-- 每 6 小时运行一次 overnight 循环
+推送代碼到 GitHub，工作流會自動：
+- 監聽新的 GitHub issues
+- 自動觸發 E2E 工作流
+- 每 6 小時運行一次 overnight 循環
 
 ```bash
 git push origin main
@@ -64,38 +64,38 @@ git push origin main
 
 ## 📋 配置 Agent
 
-### 编辑 Agent 规则
+### 編輯 Agent 規則
 
-所有 agent 规则在 `agents/rules/` 目录：
+所有 agent 規則在 `agents/rules/` 目錄：
 
 ```
 agents/rules/
-├── developer_agent.rules.yaml      # Developer 规则
-├── tester_agent.rules.yaml         # Tester 规则
-├── sre_agent.rules.yaml            # SRE 规则
-└── architect_agent.rules.yaml      # Architect 规则
+├── developer_agent.rules.yaml      # Developer 規則
+├── tester_agent.rules.yaml         # Tester 規則
+├── sre_agent.rules.yaml            # SRE 規則
+└── architect_agent.rules.yaml      # Architect 規則
 ```
 
-### 自定义 Agent 行为
+### 自定義 Agent 行為
 
-编辑 `agents/rules/developer_agent.rules.yaml`：
+編輯 `agents/rules/developer_agent.rules.yaml`：
 
 ```yaml
 execution_rules:
-  - name: "功能实现工作流"
+  - name: "功能實現工作流"
     trigger: "analyze_and_implement"
     steps:
       - step: 1
         name: "需求分析"
         tasks:
-          - "阅读 issue"
+          - "閱讀 issue"
           - "提取需求"
-          # 自定义更多任务...
+          # 自定義更多任務...
 ```
 
-## 🔄 配置 Overnight 循环
+## 🔄 配置 Overnight 循環
 
-编辑 `config/loop_config.yaml` 自定义循环参数：
+編輯 `config/loop_config.yaml` 自定義循環參數：
 
 ```yaml
 overnight_loop:
@@ -103,17 +103,17 @@ overnight_loop:
   schedule:
     interval:
       value: 6
-      unit: hours           # 每 6 小时运行一次
+      unit: hours           # 每 6 小時運行一次
   
   cycle:
-    max_duration: 3600      # 循环最多 60 分钟
+    max_duration: 3600      # 循環最多 60 分鐘
     stages:
       - name: "收集"
-      - name: "开发"
-      - name: "测试"
-      - name: "审查"
+      - name: "開發"
+      - name: "測試"
+      - name: "審查"
       - name: "部署"
-      # 定义完整的工作流...
+      # 定義完整的工作流...
 ```
 
 ## 🎯 工作流模式
@@ -136,51 +136,51 @@ Bug Issue → Quick Fix → Fast Tests → Emergency Merge → Canary Deploy
 Refactor Issue → Safe Changes → Full Tests → Design Review → Gradual Deploy
 ```
 
-## 📊 监控和可视化
+## 📊 監控和可視化
 
-### 查看工作流状态
+### 查看工作流狀態
 
 ```bash
-# 查看最近的工作流运行
+# 查看最近的工作流運行
 python -m core.dashboard --port 8000
 ```
 
-打开浏览器访问 `http://localhost:8000`
+打開瀏覽器訪問 `http://localhost:8000`
 
-### 查看日志
+### 查看日誌
 
 ```bash
-# 实时日志
+# 實時日誌
 tail -f logs/ai_harness.log
 
-# Tester agent 日志
+# Tester agent 日誌
 tail -f logs/tester_agent.log
 
-# Orchestrator 日志
+# Orchestrator 日誌
 tail -f logs/orchestrator.log
 ```
 
-## 🔗 Agent 间通信
+## 🔗 Agent 間通信
 
-Agents 通过消息队列进行通信。示例：
+Agents 通過消息隊列進行通信。示例：
 
 ```python
-# Developer 完成后通知 Tester
+# Developer 完成後通知 Tester
 orchestrator.publish_event("code_ready", {
     "branch": "feature/new-feature",
     "commit_sha": "abc123",
     "files_changed": ["src/main.py"]
 })
 
-# Tester 订阅事件
+# Tester 訂閱事件
 orchestrator.subscribe_event("tester", "code_ready", tester.on_code_ready)
 ```
 
 ## 🛠️ 添加新 Agent
 
-### 步骤 1: 创建 Agent 规则文件
+### 步驟 1: 創建 Agent 規則文件
 
-创建 `agents/rules/qa_automation_agent.rules.yaml`：
+創建 `agents/rules/qa_automation_agent.rules.yaml`：
 
 ```yaml
 agent:
@@ -190,23 +190,23 @@ agent:
   temperature: 0.5
 
 trigger_rules:
-  - name: "准备进行自动化"
+  - name: "準備進行自動化"
     event: "test_ready"
     action: "setup_automation"
 
 execution_rules:
-  - name: "自动化流程"
+  - name: "自動化流程"
     trigger: "setup_automation"
     steps:
       - step: 1
-        name: "配置测试环境"
+        name: "配置測試環境"
       - step: 2
-        name: "执行自动化脚本"
+        name: "執行自動化腳本"
 ```
 
-### 步骤 2: 实现 Agent 类
+### 步驟 2: 實現 Agent 類
 
-创建 `agents/qa_automation_agent.py`：
+創建 `agents/qa_automation_agent.py`：
 
 ```python
 from core.base_agent import BaseAgent
@@ -220,13 +220,13 @@ class QAAutomationAgent(BaseAgent):
         )
     
     def execute(self, context):
-        # 实现 QA 自动化逻辑
+        # 實現 QA 自動化邏輯
         return {"status": "success"}
 ```
 
-### 步骤 3: 注册 Agent
+### 步驟 3: 註冊 Agent
 
-编辑 `config/agents.config.yaml`：
+編輯 `config/agents.config.yaml`：
 
 ```yaml
 agents:
@@ -239,26 +239,26 @@ agents:
     rules_file: agents/rules/qa_automation_agent.rules.yaml
 ```
 
-## 🔒 安全和权限
+## 🔒 安全和權限
 
-### 设置批准门槛
+### 設置批准門檻
 
-编辑 `config/agents.config.yaml`：
+編輯 `config/agents.config.yaml`：
 
 ```yaml
 github:
   auto_merge:
     enabled: true
-    require_code_review: true      # 需要人工审查
+    require_code_review: true      # 需要人工審查
 ```
 
-### 关键操作需要人工确认
+### 關鍵操作需要人工確認
 
-编辑 `workflows/e2e_workflow.yaml`：
+編輯 `workflows/e2e_workflow.yaml`：
 
 ```yaml
 approval_required: true
-manual_approval: optional          # 生产部署前
+manual_approval: optional          # 生產部署前
 
 stages:
   - name: "Production Deployment"
@@ -268,58 +268,58 @@ stages:
       - no_critical_issues
 ```
 
-## 📈 性能优化
+## 📈 性能優化
 
-### 并行执行测试
+### 並行執行測試
 
 ```yaml
-# 编辑 config/loop_config.yaml
+# 編輯 config/loop_config.yaml
 execution_strategy:
   parallel_execution:
     enabled: true
-    workers: auto                   # 自动检测 CPU 核心数
+    workers: auto                   # 自動檢測 CPU 核心數
 ```
 
-### 缓存管理
+### 緩存管理
 
 ```yaml
 cache:
   enabled: true
   backend: redis
-  ttl: 3600                         # 1 小时 TTL
+  ttl: 3600                         # 1 小時 TTL
 ```
 
 ## 🐛 故障排除
 
-### 问题: "Agent 循环停止"
+### 問題: "Agent 循環停止"
 
-**检查:**
+**檢查:**
 
-1. 查看日志：`tail -f logs/ai_harness.log`
-2. 检查 GitHub token 是否过期
-3. 检查 LLM API 配额
+1. 查看日誌：`tail -f logs/ai_harness.log`
+2. 檢查 GitHub token 是否過期
+3. 檢查 LLM API 配額
 
-### 问题: "测试失败率过高"
+### 問題: "測試失敗率過高"
 
-**解决:**
+**解決:**
 
-1. 降低 `developer_agent.rules.yaml` 中的 `temperature` 参数
+1. 降低 `developer_agent.rules.yaml` 中的 `temperature` 參數
 2. 增加 `test_coverage_threshold`
-3. 检查测试数据配置
+3. 檢查測試數據配置
 
-### 问题: "部署失败"
+### 問題: "部署失敗"
 
-**检查:**
+**檢查:**
 
-1. 验证 Docker 镜像构建成功
-2. 检查 Kubernetes 配置
-3. 查看 SRE agent 日志：`tail -f logs/sre_agent.log`
+1. 驗證 Docker 鏡像構建成功
+2. 檢查 Kubernetes 配置
+3. 查看 SRE agent 日誌：`tail -f logs/sre_agent.log`
 
-## 📚 进阶话题
+## 📚 進階話題
 
-### 自定义 LLM
+### 自定義 LLM
 
-编辑 `config/agents.config.yaml`：
+編輯 `config/agents.config.yaml`：
 
 ```yaml
 llm_provider:
@@ -345,7 +345,7 @@ class CustomAgent(BaseAgent):
         slack = WebClient(...)
 ```
 
-### 编写自定义测试
+### 編寫自定義測試
 
 ```python
 # 在 test_harness.py
@@ -361,24 +361,24 @@ def test_workflow_execution(orchestrator):
     assert run.status == "completed"
 ```
 
-## 📞 支持和社区
+## 📞 支持和社區
 
-- 📖 完整文档：见 [README.md](README.md)
-- 🐛 报告问题：[GitHub Issues]()
-- 💬 讨论：[GitHub Discussions]()
-- 📧 邮件：devops-team@company.com
+- 📖 完整文檔：見 [README.md](README.md)
+- 🐛 報告問題：[GitHub Issues]()
+- 💬 討論：[GitHub Discussions]()
+- 📧 郵件：devops-team@company.com
 
-## 📝 许可证
+## 📝 許可證
 
-MIT License - 详见 [LICENSE](LICENSE)
+MIT License - 詳見 [LICENSE](LICENSE)
 
 ---
 
 **下一步：**
 
 1. 配置 `.env` 文件
-2. 编辑 `config/agents.config.yaml` 自定义 agents
-3. 推送到 GitHub 启用 GitHub Actions
-4. 监控第一个 overnight 循环！
+2. 編輯 `config/agents.config.yaml` 自定義 agents
+3. 推送到 GitHub 啟用 GitHub Actions
+4. 監控第一個 overnight 循環！
 
-**预期效果：** 在 6 小时内，系统将自动处理所有開放的 GitHub issues、运行测试、审查代码、合并更改、部署到生产环境！🚀
+**預期效果：** 在 6 小時內，系統將自動處理所有開放的 GitHub issues、運行測試、審查代碼、合併更改、部署到生產環境！🚀
